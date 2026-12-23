@@ -25,10 +25,10 @@
 # Ubuntu's own nodejs package is not Node 24, and Canonical publishes no
 # Node 24 rock, so Node comes from nodejs.org. Its binaries bundle OpenSSL,
 # ICU and the CA store, and link only glibc, libstdc++ and libgcc_s.
-FROM docker.io/library/ubuntu:26.04@sha256:42527649dbc4f9197a6073f426f488cbff0e9cc9f2afce32d91c383e4875634a AS node
+FROM docker.io/library/ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd AS node
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
-ARG NODE_VERSION=24.22.1
-ARG NODE_SHA256=6c172a9ab6718f7b801fb5a7bd486af2ee5e32758086a04b84fcce2aa77095e6
+ARG NODE_VERSION=24.24.0
+ARG NODE_SHA256=e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17
 # Package versions float with the pinned base digest, which is what fixes them.
 # hadolint ignore=DL3008
 RUN apt-get update \
@@ -86,7 +86,7 @@ RUN rm -rf .next/standalone/node_modules/typescript \
 # therefore gets a dpkg status.d entry built from its real control file, the
 # way distroless images record theirs. The deb is re-downloaded at the exact
 # version chisel recorded, and its sha256 must match the manifest's.
-FROM docker.io/library/ubuntu:26.04@sha256:42527649dbc4f9197a6073f426f488cbff0e9cc9f2afce32d91c383e4875634a AS rootfs
+FROM docker.io/library/ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd AS rootfs
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 ARG CHISEL_VERSION=v1.5.1
 ARG CHISEL_SHA384=89612f46de83e850aae11fca26a32a22cc2964891f2cc538211b906787d2b83e4496fa203a5074e06a9932f1fbe84a73
