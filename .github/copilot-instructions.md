@@ -19,8 +19,8 @@ A private Next.js service portal: the signed-in services dashboard (`/`), the ac
 - The kit's stylesheet overrides `font` on `button`/`input` without a layer, so font-size utilities there need the important modifier (`text-xs!`). `text-base` is a colour token in this app, not a size.
 
 ## Testing And Verification
-- `npm test` (Vitest) covers the security-critical rules and the dashboard summary logic; a fix to any of them ships with a test.
-- `npm run lint` (Biome), `npx tsc --noEmit`, `npm run build`.
+- `pnpm test` (Vitest) covers the security-critical rules and the dashboard summary logic; a fix to any of them ships with a test.
+- `pnpm lint` (Biome), `pnpm exec tsc --noEmit`, `pnpm build`.
 
 ## Change Boundaries
 - Service listings are cluster data: to add a service, annotate its Ingress in `deedlit.dev.infra`, not here.

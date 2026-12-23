@@ -33,9 +33,11 @@ GitHub Packages token.
 
 ## Development
 
+Uses pnpm, at the version pinned by `packageManager` in `package.json`.
+
 ```bash
-npm ci        # no registry token needed
-npm run dev   # http://localhost:3001
+pnpm install  # no registry token needed
+pnpm dev      # http://localhost:3001
 ```
 
 Copy `.env.example` to `.env.local` and fill in the auth provider(s) you want
@@ -44,9 +46,9 @@ dashboard falls back to the static list in
 `src/features/services/data/local-services.ts` (every card "unknown").
 
 ```bash
-npm test             # vitest: auth, redirects, public paths, discovery, CSP, …
-npm run lint         # biome
-npx tsc --noEmit
+pnpm test            # vitest: auth, redirects, public paths, discovery, CSP, …
+pnpm lint            # biome
+pnpm exec tsc --noEmit
 ```
 
 ### Updating `@carneirofc/ui`
@@ -64,7 +66,7 @@ npm pack --workspace @carneirofc/ui --pack-destination <portal>/vendor
 cd <portal>
 git rm vendor/carneirofc-ui-<old>.tgz
 # point package.json at file:vendor/carneirofc-ui-X.Y.Z.tgz
-npm install   # refreshes the integrity hash in package-lock.json
+pnpm install  # refreshes the integrity hash in pnpm-lock.yaml
 ```
 
 Release tags newer than v1.2.0 use pnpm (`pnpm --filter @carneirofc/ui
@@ -73,7 +75,7 @@ build` and `pnpm pack`). The steps are otherwise the same.
 ## Build & container
 
 ```bash
-npm run build
+pnpm build
 docker build -t portal .
 ```
 

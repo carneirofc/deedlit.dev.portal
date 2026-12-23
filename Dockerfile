@@ -6,7 +6,7 @@
 # nodejs24-debian12 runtime used here before never got a fixed libssl3.)
 #
 # `@carneirofc/ui` is vendored as a packed tarball under vendor/ and referenced
-# with a file: dependency, so `npm ci` needs no registry credentials — every
+# with a file: dependency, so the install needs no registry credentials — every
 # other dependency comes from the public npm registry. The lockfile pins the
 # tarball's integrity hash, so a changed tarball fails the install.
 #
@@ -18,6 +18,11 @@
 #     https://nodejs.org/dist/vX.Y.Z/SHASUMS256.txt after checking that file's
 #     signature against https://github.com/nodejs/release-keys:
 #       gpgv --keyring ./pubring.kbx SHASUMS256.txt.sig SHASUMS256.txt
+#   - pnpm by the sha512 of its standalone linux-x64 build on the npm registry
+#     (Node 25+ ships no corepack, and corepack would fetch pnpm unpinned). Keep
+#     the version equal to `packageManager` in package.json. Refresh with:
+#       pnpm view @pnpm/exe.linux-x64@X.Y.Z dist.integrity
+#     and turn the base64 into hex: `base64 -d | xxd -p -c 200`.
 #   - chisel by the sha384 its GitHub release publishes, and the slice
 #     definitions (canonical/chisel-releases) by commit.
 
@@ -43,17 +48,23 @@ ENV PATH=/opt/node/bin:${PATH}
 
 # ---- Stage 1: dependencies -------------------------------------------------
 FROM node AS deps
+ARG PNPM_VERSION=12.29.0
+ARG PNPM_SHA512=983aee2829ac194aa37dd3e7f14b84f1ffc0cb33a73388ce39c57e6e23255304d9d899e6649db3d099f46acccdc5a322051ee7a7ca8abd4abe869fb31d86d341
+RUN curl -fsSLo /tmp/pnpm.tgz "https://registry.npmjs.org/@pnpm/exe.linux-x64/-/exe.linux-x64-${PNPM_VERSION}.tgz" \
+ && echo "${PNPM_SHA512}  /tmp/pnpm.tgz" | sha512sum -c - \
+ && tar -xzf /tmp/pnpm.tgz -C /usr/local/bin --strip-components=1 --no-same-owner package/pnpm \
+ && rm /tmp/pnpm.tgz
 WORKDIR /app
 
 # Only the manifest and the vendored tarball, so this layer caches until a
 # dependency actually changes.
-COPY package.json package-lock.json ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY vendor/ ./vendor/
 
 # `--ignore-scripts` keeps install-time scripts out of the build. The lockfile
-# carries every platform's optional native binaries, so npm picks the Linux
+# carries every platform's optional native binaries, so pnpm picks the Linux
 # ones here without any extra step.
-RUN npm ci --ignore-scripts --no-audit --no-fund
+RUN pnpm install --frozen-lockfile --ignore-scripts
 
 # ---- Stage 2: build --------------------------------------------------------
 FROM node AS builder
@@ -64,8 +75,10 @@ ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-# `next build` with output: 'standalone'.
-RUN npm run build
+# `next build` with output: 'standalone', then the `postbuild` copy step. Called
+# directly: pnpm is only in the deps stage, and nothing here needs it.
+RUN node_modules/.bin/next build \
+ && node scripts/copy-next-static.js
 
 # Next's dependency tracer pulls `typescript` into the standalone bundle because
 # next-server references it on a dev-only code path. 19 MB of compiler that a
@@ -73,6 +86,8 @@ RUN npm run build
 # the chart runs as (podSecurityContext.runAsUser: 1001) so the runtime stage
 # needs no user database of its own.
 RUN rm -rf .next/standalone/node_modules/typescript \
+      .next/standalone/node_modules/.pnpm/node_modules/typescript \
+      .next/standalone/node_modules/.pnpm/typescript@* \
  && chown -R 1001:1001 .next/standalone
 
 # ---- Stage 3: chiselled Ubuntu root filesystem ------------------------------
@@ -128,8 +143,8 @@ ENV NODE_ENV=production \
     PORT=3001 \
     HOSTNAME=0.0.0.0
 
-# `standalone/` holds the pruned node_modules alongside server.js. The app's
-# `postbuild` step (scripts/copy-next-static.js) has already placed
+# `standalone/` holds the pruned node_modules alongside server.js. The
+# build stage's scripts/copy-next-static.js has already placed
 # .next/static and public/ inside it, so this single copy is the whole
 # runtime.
 COPY --from=builder /app/.next/standalone ./
