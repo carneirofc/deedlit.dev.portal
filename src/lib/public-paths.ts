@@ -6,9 +6,9 @@
  * later is private until someone deliberately makes it public here, rather
  * than public until someone remembers to protect it.
  *
- * Not listed because `src/proxy.ts` never sees them (see its `matcher`):
- * `/_next/static/*` (hashed framework/client bundles — code, never data),
- * `/icon.svg` and `/sw.js`.
+ * Not listed because `src/proxy.ts` skips the session check for them (see its
+ * `SESSIONLESS`): `/_next/static/*` (hashed framework/client bundles — code,
+ * never data), `/icon.svg`, `/favicon.ico` and `/sw.js`.
  */
 
 /** Exact paths. */

@@ -74,8 +74,6 @@ export function AppShell({ user, children }: { user: Session["user"]; children: 
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-4 text-xs text-muted sm:px-6 lg:px-8">
           <span>deedlit.dev service portal</span>
           <span aria-hidden>·</span>
-          <span>WireGuard-only</span>
-          <span aria-hidden>·</span>
           <a
             href="https://github.com/carneirofc/deedlit.dev.portal"
             target="_blank"
