@@ -2,12 +2,11 @@
  * Which network path a request took, and whether this deployment accepts it.
  *
  * Private is the default: unless `PORTAL_ALLOW_PUBLIC_EDGE` says otherwise, the
- * portal expects to be reached over WireGuard only. The production deployment is
- * public on purpose and sets the flag (the chart derives it from
- * `ingress.public`). For any other deployment, the edge is configuration held
- * somewhere else, applied by a different tool, and it can lag the repo or be
- * re-added by mistake. This module makes the app enforce the rule itself, so a
- * stray tunnel route degrades to a 404 instead of a public login page.
+ * portal expects to be reached over WireGuard only. The chart derives the flag
+ * from `ingress.public`. The edge is configuration held somewhere else, applied
+ * by a different tool, and it can lag the repo or be re-added by mistake. This
+ * module makes the app enforce the rule itself, so a stray tunnel route degrades
+ * to a 404 instead of a public login page.
  *
  * How a request is recognised as coming through Cloudflare: the edge stamps
  * every proxied request with `CF-Connecting-IP` and `CF-Ray`, and appends
