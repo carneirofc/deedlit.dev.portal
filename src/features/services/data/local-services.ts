@@ -4,111 +4,142 @@ import type { LocalServiceApp } from "@/features/services/types";
  * Development fallback for the service list.
  *
  * In the cluster the portal discovers these from Kubernetes Ingress objects
- * (see `../server/discover.ts`). This copy exists so `npm run dev` renders
+ * (see `../server/discover.ts`). This copy exists so `pnpm dev` renders
  * something realistic on a laptop, where there is no ServiceAccount token.
  *
- * These mirror the charts in `deedlit.dev.infra/apps/`. There are no
- * `probeUrl`s: nothing here is reachable from outside the cluster, so every
- * card renders with an "unknown" health state rather than a misleading red.
+ * Every service here is invented, on reserved example hosts: this repository is
+ * public, so real addresses must not be listed. Between them they use each icon
+ * and category, extra links, a long name and a missing description. There are
+ * no `probeUrl`s, so every one shows as not probed rather than a misleading
+ * "down".
  */
 export const localServiceApps: LocalServiceApp[] = [
   {
-    id: "pgadmin",
-    name: "pgAdmin",
-    host: "pgadmin.deedlit.dev",
-    url: "https://pgadmin.deedlit.dev",
-    description: "PostgreSQL administration console.",
+    id: "database-console",
+    name: "Database Console",
+    host: "db.example.com",
+    url: "https://db.example.com",
+    description: "Browse tables and run queries.",
     category: "ops",
     icon: "database",
     order: 10
   },
   {
-    id: "rustfs-console",
-    name: "RustFS Console",
-    host: "rustfs.deedlit.dev",
-    url: "https://rustfs.deedlit.dev",
-    description: "Object storage browser and bucket administration.",
+    id: "metrics",
+    name: "Metrics",
+    host: "metrics.example.com",
+    url: "https://metrics.example.com",
+    description: "Dashboards and alert history for every node.",
+    category: "ops",
+    icon: "metrics",
+    order: 11
+  },
+  {
+    id: "image-registry",
+    name: "Image Registry",
+    host: "images.example.com",
+    url: "https://images.example.com",
+    description: "Container images built at home.",
+    category: "ops",
+    icon: "registry",
+    order: 12
+  },
+  {
+    id: "file-browser",
+    name: "File Browser",
+    host: "files.example.com",
+    url: "https://files.example.com",
+    description: "Shared folders, in the browser.",
     category: "storage",
     icon: "files",
     order: 20
   },
   {
-    id: "rustfs-s3",
-    name: "RustFS S3 API",
-    host: "s3.deedlit.dev",
-    url: "https://s3.deedlit.dev",
-    description: "S3-compatible endpoint backing the image library.",
+    id: "object-store",
+    name: "Object Store",
+    host: "objects.example.internal",
+    url: "https://objects.example.internal",
+    description: "Bucket storage behind the photo archive and the backups.",
     category: "storage",
     icon: "storage",
     order: 21
   },
   {
-    id: "zot",
-    name: "Container Registry",
-    host: "registry.deedlit.dev",
-    url: "https://registry.deedlit.dev",
-    description: "Private OCI registry for images built outside the cluster.",
-    category: "ops",
-    icon: "registry",
+    id: "identity",
+    name: "Identity",
+    host: "id.example.com",
+    url: "https://id.example.com/realms/home/account",
+    links: [
+      { label: "OIDC issuer", url: "https://id.example.com/realms/home" },
+      {
+        label: "OIDC discovery",
+        url: "https://id.example.com/realms/home/.well-known/openid-configuration"
+      },
+      { label: "Admin console", url: "https://id-admin.example.internal/admin/" }
+    ],
+    description: "One account for everything else on this page.",
+    category: "auth",
+    icon: "idp",
     order: 30
   },
   {
-    id: "adguardhome",
-    name: "AdGuard Home",
-    host: "adguard.deedlit.dev",
-    url: "https://adguard.deedlit.dev",
-    description: "DNS-level ad/tracker blocking and DoH resolver.",
-    category: "ops",
-    icon: "generic",
-    order: 35
-  },
-  {
-    id: "keycloak",
-    name: "Keycloak",
-    host: "auth.deedlit.dev",
-    // The public Ingress routes only the realm paths; the bare host is a 404.
-    url: "https://auth.deedlit.dev/realms/deedlit/account",
-    links: [
-      { label: "OIDC issuer", url: "https://auth.deedlit.dev/realms/deedlit" },
-      {
-        label: "OIDC discovery",
-        url: "https://auth.deedlit.dev/realms/deedlit/.well-known/openid-configuration"
-      },
-      { label: "Admin console (WireGuard)", url: "https://auth-admin.deedlit.dev/admin/" }
-    ],
-    description: "Identity provider (OIDC).",
-    category: "auth",
-    icon: "idp",
+    id: "reading-room",
+    name: "Reading Room",
+    host: "books.example.com",
+    url: "https://books.example.com",
+    description: "Ebooks and audiobooks, with progress kept across devices.",
+    category: "media",
+    icon: "books",
     order: 40
   },
   {
-    id: "bookorbit",
-    name: "BookOrbit",
-    host: "books.deedlit.dev",
-    url: "https://books.deedlit.dev",
-    description: "Ebook and audiobook library.",
-    category: "media",
-    icon: "books",
+    id: "photo-archive",
+    name: "Photo Archive",
+    host: "photos.example.com",
+    url: "https://photos.example.com",
+    description: "Twenty years of pictures, searchable.",
+    category: "archive",
+    icon: "gallery",
     order: 50
   },
   {
-    id: "readest",
-    name: "Readest",
-    host: "readest.deedlit.dev",
-    url: "https://readest.deedlit.dev",
-    description: "Ebook reader, storing files in RustFS.",
-    category: "media",
-    icon: "books",
+    id: "series-index",
+    name: "Series Index",
+    host: "series.example.com",
+    url: "https://series.example.com",
+    description: "What has been watched, and what comes next.",
+    category: "archive",
+    icon: "searnime",
     order: 51
   },
   {
-    id: "hermes",
-    name: "Hermes Agent",
-    host: "hermes.deedlit.dev",
-    url: "https://hermes.deedlit.dev",
-    description: "Self-hosted AI agent (Nous Research), backed by Anthropic.",
+    id: "prompt-desk",
+    name: "Prompt Desk",
+    host: "prompts.example.com",
+    url: "https://prompts.example.com",
+    description: "Chat with the models running on the spare machine.",
     category: "workflow",
     icon: "prompt",
     order: 60
+  },
+  {
+    id: "node-canvas",
+    name: "Node Canvas for Image Workflows",
+    host: "canvas.example.com",
+    url: "https://canvas.example.com",
+    description: "Build and queue image pipelines.",
+    category: "workflow",
+    icon: "comfyui",
+    order: 61
+  },
+  {
+    id: "greenhouse",
+    name: "Greenhouse",
+    host: "greenhouse.example.internal",
+    url: "https://greenhouse.example.internal",
+    description: "",
+    category: "other",
+    icon: "generic",
+    order: 70
   }
 ];

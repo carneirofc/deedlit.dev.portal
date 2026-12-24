@@ -73,7 +73,7 @@ export interface LocalServiceApp {
   order: number;
   /**
    * In-cluster address to probe, e.g.
-   * `http://rustfs.rustfs.svc.cluster.local:9000/health`. Absent when the
+   * `http://files.home.svc.cluster.local:8080/health`. Absent when the
    * service was not discovered from Kubernetes (local dev fallback).
    */
   probeUrl?: string;
