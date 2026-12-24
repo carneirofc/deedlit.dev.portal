@@ -1,27 +1,49 @@
 # Services Feature
 
-Powers `/`, the signed-in dashboard listing the cluster's services and their
-health. Discovery and probing are server-side; the only client code is the
-search box and status filter, the copy-to-clipboard buttons, the refresh
-button and the "checked N s ago" freshness labels.
+Powers `/`, the signed-in page listing the cluster's services and their health.
+Discovery and probing are server-side and arrive as props. The board is one
+client component tree, for the search, the filter, the keyboard, the clipboard
+and the link between a row and its tower.
 
 ## Structure
 
-| Path                          | Role                                                     |
-| ----------------------------- | -------------------------------------------------------- |
-| `server/discover.ts`          | Lists services from the Kubernetes API                    |
-| `server/health.ts`            | Probes each service in-cluster                            |
-| `server/snapshot.ts`          | Shared 15s snapshot; bounds the probe fan-out             |
-| `lib/summary.ts`              | Counts, median latency, category grouping, filtering      |
-| `components/ServiceSummary.tsx` | The summary tiles (total / up / down / unknown / latency) |
-| `components/ServicesBoard.tsx` | Search, status filter, degraded banner, grouped grid     |
-| `components/ServiceCard.tsx`  | One service: status, host, namespace, probe, copy buttons |
-| `components/ServiceLinks.tsx` | A card's extra addresses (`portal.deedlit.dev/links`)     |
-| `components/StatusPill.tsx`   | Up / down / unknown pill                                  |
-| `components/RefreshButton.tsx` | Refresh with pending state and rate-limit feedback       |
-| `components/ServiceGlyph.tsx` | Icon lookup, with a `generic` fallback                    |
-| `data/local-services.ts`      | Development fallback when there is no cluster             |
-| `types.ts`                    | Shared types and the annotation contract                  |
+| Path                             | Role                                                         |
+| -------------------------------- | ------------------------------------------------------------ |
+| `server/discover.ts`             | Lists services from the Kubernetes API                       |
+| `server/health.ts`               | Probes each service in-cluster                               |
+| `server/snapshot.ts`             | Shared 15s snapshot; bounds the probe fan-out                |
+| `lib/summary.ts`                 | Counts, median latency, category grouping, filtering         |
+| `lib/board.ts`                   | Section order, the headline sentence, what Enter opens       |
+| `lib/keyboard.ts`                | Arrow-key movement as geometry, the `/` shortcut             |
+| `lib/copy-feedback.ts`           | Clipboard result and its message                             |
+| `hooks/use-board-keys.ts`        | Binds the keyboard rules to focus                            |
+| `hooks/use-copy-feedback.ts`     | One copy result at a time, cleared by a timer                |
+| `components/ServicesBoard.tsx`   | Holds the state; composes everything below                   |
+| `components/BoardScene.tsx`      | The view and its caption: headline, freshness, refresh       |
+| `components/Skyline.tsx`         | One tower per service                                        |
+| `components/BoardToolbar.tsx`    | Search and health filter                                     |
+| `components/ServiceSection.tsx`  | A titled group of rows, or the pink tiles for down services  |
+| `components/ServiceRow.tsx`      | One service: name, health, host, namespace, copy buttons     |
+| `components/ServiceLinks.tsx`    | A row's extra addresses (`portal.deedlit.dev/links`)         |
+| `components/BoardSkeleton.tsx`   | The same scene while discovery and probing run               |
+| `data/local-services.ts`         | Invented services for development without a cluster          |
+| `types.ts`                       | Shared types and the annotation contract                     |
+
+## Rules of the page
+
+- **Down comes first.** `splitBoard()` lifts down services out of their category
+  into a section above everything else. Up to six are solid tiles; more become
+  rows, because the headline and the skyline already say it. When nothing that
+  was probed answers, the headline points at the shared cause.
+- **Failing discovery outranks down**, since every status on the page is then old.
+- **State is never colour alone**: it is also words in the row ("14 ms",
+  "HTTP 502", "not probed") and a different drawing in the skyline.
+- **The skyline is a second view, not a second control.** It is `aria-hidden`
+  and out of the tab order; anything it shows must also be in the list. Towers
+  stay in category order whatever their state, so each keeps its place.
+- **Focus is the selection.** `/` goes to the search, arrows move real focus
+  between row links, Enter opens. In the search box Enter opens the best match
+  on the name, and does nothing while the box is empty.
 
 ## Where the list comes from
 
@@ -34,7 +56,9 @@ here. The contract is defined in `types.ts` (`PORTAL_ANNOTATIONS`) and
 documented in that repo's `apps/README.md`.
 
 Outside the cluster there is no token, so `data/local-services.ts` is used
-instead and the feature stays developable on a laptop.
+instead and the feature stays developable on a laptop. Everything in it is
+invented, on `example.com` and `example.internal`: this repository is public, so
+never list a real service, host or namespace here, in a test or in these docs.
 
 ## What the portal is allowed to read
 
@@ -129,7 +153,7 @@ ingress:
   portal:
     expose: true
   annotations:
-    portal.deedlit.dev/name: Container Registry
+    portal.deedlit.dev/name: Image Registry
     portal.deedlit.dev/category: ops
     portal.deedlit.dev/icon: registry
     portal.deedlit.dev/health-path: /v2/
@@ -142,18 +166,18 @@ Two optional annotations cover services whose bare host is not the useful
 address, or that have more than one address worth showing:
 
 - `portal.deedlit.dev/path`: a path appended to the host for the main link.
-  Keycloak needs it: its public Ingress routes only the realm paths, so
-  `https://auth.deedlit.dev/` is a Traefik 404 by design.
+  An identity provider often needs it: if its public Ingress routes only the
+  realm paths, the bare host is a 404 by design.
 - `portal.deedlit.dev/links`: a JSON array of `{ "label", "url" }`, rendered
   under the card with open and copy buttons (`components/ServiceLinks.tsx`). A
   `url` is either a path on the card's host or an `https://` URL on an allowed
   host.
 
 ```yaml
-    portal.deedlit.dev/path: /realms/deedlit/account
+    portal.deedlit.dev/path: /realms/home/account
     portal.deedlit.dev/links: >-
-      [{"label": "OIDC issuer", "url": "/realms/deedlit"},
-       {"label": "Admin console (WireGuard)", "url": "https://auth-admin.deedlit.dev/admin/"}]
+      [{"label": "OIDC issuer", "url": "/realms/home"},
+       {"label": "Admin console", "url": "https://id-admin.example.com/admin/"}]
 ```
 
 Both are validated in `server/discover.ts`. A bad `path` falls back to the bare

@@ -39,7 +39,7 @@ import { safeAuthRedirect } from "@/lib/safe-redirect";
  * refused — there is no implicit fallback between them.
  */
 
-/** Eight hours: long enough to avoid re-auth during a session of work. */
+/** Eight hours idle: Auth.js re-issues the cookie on every `auth()` call. */
 const SESSION_MAX_AGE_SECONDS = 8 * 60 * 60;
 
 /**
@@ -119,7 +119,8 @@ export function signInProviders(): SignInProvider[] {
  * What is not re-checked is membership held at the provider: GitHub org/team
  * membership (that needs the access token this app refuses to keep) and
  * IdP-side group changes (groups come from the ID token at sign-in). Those
- * take effect at the next sign-in, bounded by the session lifetime.
+ * take effect at the next sign-in, and a session in use never forces one: the
+ * lifetime above is an idle timeout, renewed on every request.
  *
  * So authorization is never stored as a yes and trusted later. Only the raw
  * identity is carried, and the decision is recomputed from it on every request

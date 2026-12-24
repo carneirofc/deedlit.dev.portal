@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
-import { FiGithub, FiLoader, FiLogOut, FiShield } from "react-icons/fi";
-import { KeyValueField } from "@carneirofc/ui";
+import { FiLoader, FiLogOut } from "react-icons/fi";
 import { signOutAction } from "@/app/actions";
-import { initials } from "@/components/layout/AppShell";
+import { buttonClass } from "@/components/button-class";
 import { PendingSubmitButton } from "@/components/PendingSubmitButton";
+import { Horizon } from "@/components/scene/Horizon";
+import { LitTower } from "@/components/scene/Tower";
 import { requireSession } from "@/lib/auth/require-session";
+import { initials } from "@/lib/initials";
 
 export const metadata: Metadata = { title: "Account" };
 
@@ -15,87 +17,115 @@ const PROVIDER_LABEL: Record<string, string> = {
   oidc: "Single sign-on (OIDC)"
 };
 
+/** What the portal does with the session, in the order a reader would ask. */
+function sessionRules(isGitHub: boolean): { rule: string; meaning: string }[] {
+  return [
+    {
+      rule: "Nothing is stored about you",
+      meaning: `The session is an encrypted cookie. There is no user database, and your ${
+        isGitHub ? "GitHub" : "identity provider"
+      } access token is never kept.`
+    },
+    {
+      rule: "The allow-list is checked on every request",
+      meaning: "Taken off the list, this session stops at the next click, not when it expires."
+    },
+    {
+      rule: "Membership is read when you sign in",
+      meaning: `${
+        isGitHub
+          ? "GitHub organization or team membership"
+          : "Your groups at the identity provider"
+      } can change later; the portal only notices at your next sign-in.`
+    },
+    {
+      rule: "Eight idle hours end it",
+      meaning: "After that you are sent back to the sign-in page."
+    }
+  ];
+}
+
 export default async function AccountPage() {
-  const session = await requireSession("/account");
-  const user = session.user;
+  const { user } = await requireSession("/account");
   const provider = user?.provider ?? "unknown";
-  const ProviderIcon = provider === "github" ? FiGithub : FiShield;
+
+  const facts: { label: string; value: string; mono?: boolean }[] = [
+    { label: "Let in by", value: user?.access ?? "—" },
+    { label: "Signed in with", value: PROVIDER_LABEL[provider] ?? provider },
+    { label: "Account id", value: user?.subject ?? "—", mono: true },
+    ...(user?.email ? [{ label: "Email", value: user.email }] : [])
+  ];
 
   return (
-    <main className="flex flex-col gap-6">
-      <header>
-        <p className="font-[var(--font-mono)] text-[11px] uppercase tracking-widest text-muted">
-          signed in
-        </p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight sm:text-3xl">Account</h1>
-        <p className="mt-1 max-w-3xl text-sm text-muted">
-          Who this portal thinks you are, and why it lets you in.
-        </p>
-      </header>
+    <main>
+      <div className="scene h-48 md:h-56">
+        <Horizon id="account" />
+        <div className="absolute right-[6%] bottom-2 h-36 md:right-[24%] md:h-44">
+          <LitTower category="auth" />
+        </div>
+        <div className="rampart" />
+      </div>
 
-      <section className="rounded-xl border border-line/70 bg-surface/70 p-5 shadow-soft">
-        <div className="flex flex-wrap items-center gap-4">
-          <span className="grid h-14 w-14 place-items-center rounded-xl border border-accent/40 bg-accent/10 text-lg font-semibold text-accent">
-            {initials(user)}
-          </span>
-          <div className="min-w-0">
-            <p className="truncate text-lg font-semibold">{user?.name || user?.username || "—"}</p>
-            <p className="flex items-center gap-1.5 truncate text-sm text-muted">
-              <ProviderIcon className="h-3.5 w-3.5" aria-hidden />
-              {user?.username ? `@${user.username}` : "no username claim"}
-              {user?.email && <span className="text-muted/70">· {user.email}</span>}
-            </p>
+      <div className="page-width grid items-start gap-x-16 gap-y-10 pb-10 lg:grid-cols-2">
+        <section className="slab -mt-16 md:-mt-28 max-w-2xl [--cut:3rem]">
+          <div className="flex items-center gap-5 p-6 pr-16 sm:p-8 sm:pr-20">
+            <span
+              aria-hidden="true"
+              className="slant grid size-20 shrink-0 place-items-center font-display text-4xl font-bold text-on-accent [--cut:1rem] [--fill:var(--lavender)]"
+            >
+              {initials(user)}
+            </span>
+            <div className="min-w-0">
+              <h1 className="font-display text-title font-bold break-words">
+                {user?.name || user?.username || "Account"}
+              </h1>
+              <p className="mt-1 truncate text-ink-soft">
+                {user?.username ? `@${user.username}` : "The provider sent no username"}
+              </p>
+            </div>
           </div>
-          <form action={signOutAction} className="ml-auto">
+
+          <dl className="mr-16 ml-6 pb-4 sm:ml-8">
+            {facts.map(({ label, value, mono }) => (
+              <div key={label} className="border-t border-rule py-3 sm:flex sm:gap-6">
+                <dt className="w-32 shrink-0 text-ink-soft">{label}</dt>
+                <dd className={`min-w-0 break-words font-semibold ${mono ? "font-mono" : ""}`}>
+                  {value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+
+          <form action={signOutAction} className="px-6 pb-7 sm:px-8">
             <PendingSubmitButton
-              className="focus-ring flex items-center gap-2 rounded-lg border border-line/70 px-3 py-1.5 text-sm! text-muted transition hover:border-rose-400/60 hover:bg-rose-500/10 hover:text-rose-400 motion-safe:active:scale-[0.97]"
+              className={buttonClass("line")}
               pendingChildren={
                 <>
-                  <FiLoader className="h-4 w-4 motion-safe:animate-spin" aria-hidden />
+                  <FiLoader className="size-4 motion-safe:animate-spin" aria-hidden />
                   Signing out…
                 </>
               }
             >
-              <FiLogOut className="h-4 w-4" aria-hidden />
+              <FiLogOut className="size-4" aria-hidden />
               Sign out
             </PendingSubmitButton>
           </form>
-        </div>
+        </section>
 
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <KeyValueField label="Signed in with" value={PROVIDER_LABEL[provider] ?? provider} />
-          <KeyValueField label="Access granted by" value={user?.access ?? "—"} />
-          <KeyValueField
-            label="Account id"
-            value={<span className="font-[var(--font-mono)] text-xs">{user?.subject ?? "—"}</span>}
-          />
-          <KeyValueField label="Idle timeout" value="8 hours" />
-        </div>
-      </section>
-
-      <section className="rounded-xl border border-line/70 bg-surface/60 p-5">
-        <h2 className="text-sm font-semibold">How your session is handled</h2>
-        <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-muted">
-          <li>
-            The session lives in an encrypted cookie only; the portal keeps no database of users
-            and never stores your {provider === "github" ? "GitHub" : "identity provider"} access
-            token.
-          </li>
-          <li>
-            Access is re-checked against the current allow-lists on every request. If you are
-            removed from them, this session stops working on the next click, not at expiry.
-          </li>
-          <li>
-            Membership held at the provider —{" "}
-            {provider === "github" ? "GitHub organization or team membership" : "your groups at the identity provider"}{" "}
-            — is read at sign-in. A change there applies the next time you sign in.
-          </li>
-          <li>
-            After 8 hours without activity the session expires and you are sent back to the sign-in
-            page.
-          </li>
-        </ul>
-      </section>
+        <section aria-labelledby="session-rules" className="max-w-2xl lg:pt-6">
+          <h2 id="session-rules" className="font-display text-2xl font-bold">
+            How this session works
+          </h2>
+          <dl className="mt-4">
+            {sessionRules(provider === "github").map(({ rule, meaning }) => (
+              <div key={rule} className="border-t border-rule py-4">
+                <dt className="font-semibold">{rule}</dt>
+                <dd className="mt-1 text-ink-soft">{meaning}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      </div>
     </main>
   );
 }

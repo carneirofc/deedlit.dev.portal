@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
-import { IBM_Plex_Mono, Sora } from "next/font/google";
+import { fontVariables } from "@/app/fonts";
 import "./globals.css";
 
 const themeInitScript = `
@@ -16,18 +16,6 @@ const themeInitScript = `
 })();
 `;
 
-const display = Sora({
-  subsets: ["latin"],
-  variable: "--font-display",
-  weight: ["400", "500", "600", "700"]
-});
-
-const mono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  weight: ["400", "500"]
-});
-
 export const metadata: Metadata = {
   title: {
     default: "Service Portal | deedlit.dev",
@@ -42,8 +30,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f7fa" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0c13" }
+    { media: "(prefers-color-scheme: light)", color: "#e4ecf9" },
+    { media: "(prefers-color-scheme: dark)", color: "#080b14" }
   ]
 };
 
@@ -58,7 +46,7 @@ export default async function RootLayout({
   const nonce = (await headers()).get("x-nonce") ?? undefined;
 
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={fontVariables} suppressHydrationWarning>
       <head>
         {/* biome-ignore lint/security/noDangerouslySetInnerHtml: themeInitScript is a
             module-level string literal, never user input. It has to be inline and
@@ -66,11 +54,7 @@ export default async function RootLayout({
             per-request CSP nonce from src/proxy.ts so the strict policy still holds. */}
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body
-        className={`${display.variable} ${mono.variable} min-h-screen font-[var(--font-display)] antialiased`}
-      >
-        {children}
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

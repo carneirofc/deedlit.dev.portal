@@ -64,7 +64,7 @@ describe("sameOriginPath", () => {
 });
 
 describe("safeAuthRedirect", () => {
-  const base = "https://portal.deedlit.dev";
+  const base = "https://portal.example.com";
 
   it("keeps same-origin relative and absolute targets", () => {
     expect(safeAuthRedirect("/account", base)).toBe(`${base}/account`);
@@ -76,8 +76,8 @@ describe("safeAuthRedirect", () => {
     "https://evil.example/account",
     "//evil.example",
     "/\t/evil.example",
-    "https://portal.deedlit.dev.evil.example/",
-    "http://portal.deedlit.dev/account",
+    "https://portal.example.com.evil.example/",
+    "http://portal.example.com/account",
     "javascript:alert(1)",
     "not a url"
   ])("sends %s to the base URL", (url) => {

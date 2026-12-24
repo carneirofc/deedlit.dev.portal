@@ -31,9 +31,9 @@ const GLYPHS: Record<ServiceIcon, React.ComponentType<{ className?: string }>> =
 
 /**
  * Icons come from an annotation, so an unrecognized value must still render
- * something — `generic` is the fallback rather than a blank card.
+ * something — `generic` is the fallback rather than a blank plate.
  */
 export function ServiceGlyph({ icon }: { icon: ServiceIcon }) {
   const Glyph = GLYPHS[icon] ?? FiBox;
-  return <Glyph className="h-5 w-5" aria-hidden />;
+  return <Glyph className="size-[1.125rem]" aria-hidden />;
 }

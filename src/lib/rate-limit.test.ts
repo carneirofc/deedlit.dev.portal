@@ -75,7 +75,7 @@ describe("clientAddress", () => {
 
       expect(
         clientAddress(
-          headers({ "cf-connecting-ip": "203.0.113.7", "x-forwarded-for": "1.2.3.4, 10.42.0.9" })
+          headers({ "cf-connecting-ip": "203.0.113.7", "x-forwarded-for": "1.2.3.4, 10.0.9.9" })
         )
       ).toBe("cf:203.0.113.7");
       expect(clientAddress(headers({ "cf-connecting-ip": "2001:db8::1" }))).toBe("cf:2001:db8:0:0::/64");
@@ -83,7 +83,7 @@ describe("clientAddress", () => {
 
     it("gives two tunnel clients separate keys even though XFF's last hop is shared", async () => {
       const { clientAddress } = await load();
-      const tunnel = "10.42.0.9";
+      const tunnel = "10.0.9.9";
 
       const a = clientAddress(headers({ "cf-connecting-ip": "203.0.113.7", "x-forwarded-for": tunnel }));
       const b = clientAddress(headers({ "cf-connecting-ip": "198.51.100.2", "x-forwarded-for": tunnel }));
@@ -104,10 +104,10 @@ describe("clientAddress", () => {
     vi.stubEnv("PORTAL_ALLOW_PUBLIC_EDGE", "");
     const { clientAddress } = await load();
 
-    const a = clientAddress(headers({ "cf-connecting-ip": "203.0.113.7", "x-forwarded-for": "10.42.0.5" }));
-    const b = clientAddress(headers({ "cf-connecting-ip": "198.51.100.2", "x-forwarded-for": "10.42.0.5" }));
+    const a = clientAddress(headers({ "cf-connecting-ip": "203.0.113.7", "x-forwarded-for": "10.0.9.5" }));
+    const b = clientAddress(headers({ "cf-connecting-ip": "198.51.100.2", "x-forwarded-for": "10.0.9.5" }));
 
-    expect(a).toBe("10.42.0.5");
+    expect(a).toBe("10.0.9.5");
     expect(b).toBe(a);
   });
 

@@ -18,6 +18,10 @@ e2e/
 tests/
 *.spec.ts
 
+# Local development only (`pnpm dev:local`)
+dev/
+scripts/dev-local.mjs
+
 # Build outputs
 dist/
 build/

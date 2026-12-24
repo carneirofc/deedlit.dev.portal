@@ -15,12 +15,13 @@ A private Next.js service portal: the signed-in services dashboard (`/`), the ac
 - Inline scripts take the CSP nonce from `x-nonce`; never relax the CSP.
 
 ## Shared UI Rules
-- Reuse `@carneirofc/ui` before adding one-off primitives; promote generic controls into `deedlit.dev.ui`.
-- The kit's stylesheet overrides `font` on `button`/`input` without a layer, so font-size utilities there need the important modifier (`text-xs!`). `text-base` is a colour token in this app, not a size.
+- The portal has its own look; read Design in `AGENTS.md` first. Colours come from `src/styles/tokens.css`, shapes from `src/styles/shapes.css`, buttons from `buttonClass()`.
+- `@carneirofc/ui`'s stylesheet is not loaded, so its styled components will not look right here. Generic controls still belong in `deedlit.dev.ui`.
 
 ## Testing And Verification
-- `npm test` (Vitest) covers the security-critical rules and the dashboard summary logic; a fix to any of them ships with a test.
-- `npm run lint` (Biome), `npx tsc --noEmit`, `npm run build`.
+- This repository is public: only invented services on example hosts, in code, tests and docs.
+- `pnpm test` (Vitest) covers the security-critical rules and the dashboard summary logic; a fix to any of them ships with a test.
+- `pnpm lint` (Biome), `pnpm exec tsc --noEmit`, `pnpm build`.
 
 ## Change Boundaries
 - Service listings are cluster data: to add a service, annotate its Ingress in `deedlit.dev.infra`, not here.

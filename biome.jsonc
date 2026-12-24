@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.14/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
 
   // Carried over from the deedlit.dev monorepo's root biome.jsonc when the
   // portal was split out. Keep the two in step where they overlap.

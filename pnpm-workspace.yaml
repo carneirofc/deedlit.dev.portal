@@ -1,0 +1,7 @@
+# pnpm settings only; this repository is a single package.
+#
+# The lockfile must keep the optional native binaries (lightningcss,
+# @tailwindcss/oxide, @next/swc, sharp, biome, ...) for every platform, so one
+# lockfile installs on a Windows workstation, on macOS and in a Linux container.
+# That is pnpm's default. Do not add `supportedArchitectures.resolve` here: it
+# would narrow the lockfile to the platforms it lists.

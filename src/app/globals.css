@@ -1,90 +1,53 @@
 @import "tailwindcss";
-/* Shared visual system. Keep app-level globals thin for reuse.
-   Both @import rules stay above the @source rules below: CSS requires
-   @import to precede every other at-rule, and a later one is invalid. */
-@import "@carneirofc/ui/styles.css";
+@import "../styles/tokens.css";
+@import "../styles/shapes.css";
+@import "../styles/scene.css";
+@import "../styles/board.css";
 
-/* Tailwind v4 source registration (replaces classic content globs). */
-@source "./**/*.{ts,tsx,js,jsx,mdx}";
-@source "../components/**/*.{ts,tsx,js,jsx,mdx}";
-@source "../features/**/*.{ts,tsx,js,jsx,mdx}";
-@source "../lib/**/*.{ts,tsx,js,jsx}";
-@source "@carneirofc/ui";
+/* `@carneirofc/ui`'s stylesheet is deliberately not imported: it paints its own
+   page background, overlay and radii, and its @font-face rules point at gstatic,
+   which this app's CSP refuses. */
 
-/* App token aliases (bg-base, text-muted, border-line, text-accent, ...). */
-:root {
-  --base: 247 247 250;
-  --surface: 255 255 255;
-  --line: 210 214 229;
-  --text: 21 24 37;
-  --muted: 93 100 124;
-  --accent: 124 99 255;
-  --accent-soft: 223 216 255;
-}
+@source "../**/*.{ts,tsx}";
 
-html[data-theme="dark"],
-.dark {
-  --base: 10 12 19;
-  --surface: 16 19 31;
-  --line: 57 63 94;
-  --text: 232 236 255;
-  --muted: 160 168 206;
-  --accent: 176 154 255;
-  --accent-soft: 54 44 90;
-}
-
-@theme inline {
-  --color-base: rgb(var(--base));
-  --color-surface: rgb(var(--surface));
-  --color-line: rgb(var(--line));
-  --color-text: rgb(var(--text));
-  --color-muted: rgb(var(--muted));
-  --color-accent: rgb(var(--accent));
-  --color-accent-soft: rgb(var(--accent-soft));
-  --shadow-soft: 0 10px 30px rgba(6, 8, 18, 0.24);
-  --shadow-lift: 0 16px 40px rgba(6, 8, 18, 0.32);
-  --radius-xl2: 1.25rem;
-}
-
-html,
-body {
-  min-height: 100%;
-}
-
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 6rem;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  /* @carneirofc/ui's OutlineButton lifts on hover and shrinks on press with
-     no reduced-motion guard. Its translate/scale are layered utilities, so
-     this unlayered rule wins. */
-  [data-slot="button"] {
-    translate: none;
-    scale: none;
-  }
-}
-
-/* Tailwind v4's preflight dropped v3's `button { cursor: pointer }`, leaving
-   buttons on the browser default arrow. This is the documented v4 migration
-   rule; layered, so a `cursor-*` utility on an element still wins. */
 @layer base {
-  button:not(:disabled),
-  [role="button"]:not(:disabled) {
+  html {
+    background: var(--ground);
+    color: var(--ink);
+    color-scheme: light;
+    scrollbar-color: var(--rule-strong) transparent;
+  }
+
+  html[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Tailwind v4 dropped v3's pointer cursor on buttons. */
+  button:not(:disabled) {
     cursor: pointer;
   }
-}
 
-/* .section-anchor + animation utilities promoted to @carneirofc/ui styles.css */
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
 
-.focus-ring:focus-visible {
-  outline: none;
-  box-shadow:
-    0 0 0 2px rgb(var(--base)),
-    0 0 0 4px rgb(var(--accent));
+  /* Grenze's default figures are old-style: its 1 reads as a small capital I. */
+  h1,
+  h2,
+  h3 {
+    font-variant-numeric: lining-nums;
+  }
+
+  ::selection {
+    background: var(--lavender);
+    color: var(--on-accent);
+  }
 }

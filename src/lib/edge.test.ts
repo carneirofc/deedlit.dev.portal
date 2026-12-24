@@ -12,7 +12,7 @@ describe("arrivedViaCloudflare", () => {
   });
 
   it("treats a request with none of them as the WireGuard path", () => {
-    expect(arrivedViaCloudflare(headers({ "x-forwarded-for": "10.42.0.9" }))).toBe(false);
+    expect(arrivedViaCloudflare(headers({ "x-forwarded-for": "10.0.9.9" }))).toBe(false);
     expect(arrivedViaCloudflare(headers({ "cdn-loop": "akamai" }))).toBe(false);
   });
 });

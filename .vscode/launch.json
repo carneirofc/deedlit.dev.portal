@@ -9,7 +9,7 @@
 			"type": "node-terminal",
 			"name": "Run Script: dev (deedlit.dev.portal)",
 			"request": "launch",
-			"command": "npm run dev",
+			"command": "pnpm dev",
 			"cwd": "${workspaceFolder}"
 		}
 	]

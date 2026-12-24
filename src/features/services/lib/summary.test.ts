@@ -10,8 +10,8 @@ function app(id: string, overrides: Partial<LocalServiceApp> = {}): LocalService
   return {
     id,
     name: id,
-    host: `${id}.deedlit.dev`,
-    url: `https://${id}.deedlit.dev`,
+    host: `${id}.example.com`,
+    url: `https://${id}.example.com`,
     description: "",
     category: "ops",
     icon: "generic",
@@ -59,37 +59,37 @@ describe("summarize", () => {
 
 describe("filterServices", () => {
   const apps = [
-    app("zot", { name: "Container Registry", namespace: "registry" }),
-    app("bookorbit", { name: "BookOrbit", category: "media", description: "Ebook library" })
+    app("images", { name: "Image Registry", namespace: "registry" }),
+    app("books", { name: "Reading Room", category: "media", description: "Ebook library" })
   ];
   const health: ServiceHealthMap = {
-    zot: { state: "up", checkedAt: at },
-    bookorbit: { state: "down", checkedAt: at }
+    images: { state: "up", checkedAt: at },
+    books: { state: "down", checkedAt: at }
   };
 
   it("matches name, host, namespace, category label and description", () => {
     const ids = (q: string) => filterServices(apps, health, q, "all").map((a) => a.id);
-    expect(ids("registry")).toEqual(["zot"]);
-    expect(ids("ZOT.deedlit")).toEqual(["zot"]);
-    expect(ids("media & reading")).toEqual(["bookorbit"]);
-    expect(ids("ebook")).toEqual(["bookorbit"]);
-    expect(ids("  ")).toEqual(["zot", "bookorbit"]);
+    expect(ids("registry")).toEqual(["images"]);
+    expect(ids("IMAGES.example")).toEqual(["images"]);
+    expect(ids("media & reading")).toEqual(["books"]);
+    expect(ids("ebook")).toEqual(["books"]);
+    expect(ids("  ")).toEqual(["images", "books"]);
   });
 
   it("filters by status", () => {
-    expect(filterServices(apps, health, "", "down").map((a) => a.id)).toEqual(["bookorbit"]);
+    expect(filterServices(apps, health, "", "down").map((a) => a.id)).toEqual(["books"]);
     expect(filterServices(apps, health, "", "unknown")).toEqual([]);
   });
 
   it("matches the label of an extra card link", () => {
     const withLinks = [
       ...apps,
-      app("keycloak", {
-        links: [{ label: "OIDC issuer", url: "https://keycloak.deedlit.dev/realms/deedlit" }]
+      app("identity", {
+        links: [{ label: "OIDC issuer", url: "https://identity.example.com/realms/home" }]
       })
     ];
     expect(filterServices(withLinks, health, "oidc issuer", "all").map((a) => a.id)).toEqual([
-      "keycloak"
+      "identity"
     ]);
   });
 });
