@@ -1,0 +1,95 @@
+/* Every colour, font and measure the portal uses. Two editions of one scene:
+   the night watch (dark) and the day watch (light, ink on cool paper).
+
+   Colour has a job here, and only one each:
+     cyan      a service that answers, and links to it
+     lavender  where you are: focus, selection, the current page
+     pink      trouble. Nothing decorative may use it. */
+
+/* Outside the theme blocks: it follows whichever lavender is in force. */
+html {
+  --focus: var(--lavender);
+}
+
+:root {
+  --ground: #e4ecf9;
+  --panel: #f7faff;
+  --raised: #d2def3;
+  --ink: #0b0f1c;
+  --ink-soft: #434d69;
+  --rule: #aebcda;
+  --rule-strong: #0b0f1c;
+
+  --cyan: #00638c;
+  --lavender: #5638bd;
+  --pink: #b30d68;
+  --on-accent: #ffffff;
+
+  /* The scene. */
+  --sky: #f7faff;
+  --sky-dot: #0b0f1c;
+  --moon: #ffffff;
+  --moon-dot: #8f9dc0;
+  --ridge: #bccae6;
+  --ridge-near: #8b9bc0;
+  --stone: #0b0f1c;
+  --stone-edge: #f7faff;
+  --lit: #4fd4ff;
+  --fog: #56628a;
+  --mist: #dbe5f6;
+}
+
+html[data-theme="dark"] {
+  --ground: #080b14;
+  --panel: #0e1322;
+  --raised: #1a2138;
+  --ink: #edf1ff;
+  --ink-soft: #a6b1cf;
+  --rule: #29324f;
+  --rule-strong: #6573a3;
+
+  --cyan: #2bd7ff;
+  --lavender: #b9a4ff;
+  --pink: #ff62ac;
+  --on-accent: #080b14;
+
+  --sky: #0b1020;
+  --sky-dot: #3b3c7c;
+  --moon: #d6ccff;
+  --moon-dot: #8f7fd6;
+  --ridge: #1c2446;
+  --ridge-near: #151b37;
+  --stone: #2c3763;
+  --stone-edge: #0b1020;
+  --lit: #7fe9ff;
+  --fog: #7f8cbb;
+  --mist: #121830;
+}
+
+@theme inline {
+  --color-ground: var(--ground);
+  --color-panel: var(--panel);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-cyan: var(--cyan);
+  --color-lavender: var(--lavender);
+  --color-pink: var(--pink);
+  --color-on-accent: var(--on-accent);
+
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-display: var(--font-grenze), Georgia, serif;
+  --font-mono: var(--font-code), ui-monospace, monospace;
+}
+
+@theme {
+  --text-2xs: 0.75rem;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-name: 1.25rem;
+  --text-name--line-height: 1.15;
+  --text-title: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+  --text-title--line-height: 1;
+}
