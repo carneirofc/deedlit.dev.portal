@@ -1,56 +1,42 @@
-"use client";
-
-import { FiExternalLink } from "react-icons/fi";
-import { CopyIcon } from "@carneirofc/ui";
+import { FiCopy, FiExternalLink } from "react-icons/fi";
 import { CopyValueButton } from "@/features/services/components/CopyValueButton";
-import { type CopyFeedback, copyStatusFor } from "@/features/services/lib/copy-feedback";
+import type { Copier } from "@/features/services/hooks/use-copy-feedback";
 import type { ServiceLink } from "@/features/services/types";
 
 interface ServiceLinksProps {
   serviceName: string;
   links: ServiceLink[] | undefined;
-  /** Copies a value and reports it; the board owns the feedback. */
-  onCopy: (value: string, what: string) => void;
-  /** The board's latest copy result; each button shows it only if it is its own. */
-  copyFeedback: CopyFeedback | null;
+  copier: Copier;
 }
 
 /**
- * The extra addresses a card advertises (`portal.deedlit.dev/links`), each
- * with its own open and copy controls.
- *
- * Cards stretch their title link over the whole surface, so this list sits on
- * `relative z-10` to stay clickable above that overlay — drop it into any card
- * that follows the same pattern. Renders nothing when there are no links.
+ * The extra addresses a service advertises (`portal.deedlit.dev/links`), each
+ * with its own open and copy controls. `z-10` keeps them above the row's
+ * stretched main link.
  */
-export function ServiceLinks({ serviceName, links, onCopy, copyFeedback }: ServiceLinksProps) {
+export function ServiceLinks({ serviceName, links, copier }: ServiceLinksProps) {
   if (!links?.length) return null;
 
   return (
-    <ul
-      className="relative z-10 mt-3 space-y-1 border-t border-line/40 pt-2"
-      aria-label={`Other addresses for ${serviceName}`}
-    >
+    <ul className="relative z-10 mt-0.5 flex flex-wrap gap-x-3" aria-label={`Other addresses for ${serviceName}`}>
       {links.map((link) => (
-        <li key={`${link.label}|${link.url}`} className="flex items-center justify-between gap-2">
+        <li key={`${link.label}|${link.url}`} className="flex min-w-0 items-center">
           <a
             href={link.url}
             target="_blank"
             rel="noreferrer"
             title={link.url}
-            className="focus-ring inline-flex min-w-0 items-center gap-1 rounded-sm text-xs text-muted transition-colors hover:text-accent"
+            className="inline-flex min-h-7 min-w-0 items-center gap-1.5 text-xs text-ink-soft underline decoration-rule underline-offset-4 hover:text-ink hover:decoration-current"
           >
             <span className="truncate">{link.label}</span>
-            <FiExternalLink className="h-3 w-3 shrink-0" aria-hidden />
+            <FiExternalLink className="size-3 shrink-0" aria-hidden />
           </a>
           <CopyValueButton
             value={link.url}
             what={`${link.label} URL`}
             serviceName={serviceName}
-            icon={CopyIcon}
-            size="sm"
-            status={copyStatusFor(copyFeedback, link.url, `${link.label} URL`)}
-            onCopy={onCopy}
+            icon={FiCopy}
+            copier={copier}
           />
         </li>
       ))}

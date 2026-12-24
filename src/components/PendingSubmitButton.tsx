@@ -20,7 +20,7 @@ interface PendingSubmitButtonProps
 export function PendingSubmitButton({
   children,
   pendingChildren,
-  className = "",
+  className,
   ...props
 }: PendingSubmitButtonProps) {
   const { pending } = useFormStatus();
@@ -31,7 +31,7 @@ export function PendingSubmitButton({
       type="submit"
       disabled={pending}
       aria-busy={pending}
-      className={`${className} disabled:cursor-progress disabled:opacity-70`}
+      className={className}
     >
       {pending ? (pendingChildren ?? children) : children}
     </button>

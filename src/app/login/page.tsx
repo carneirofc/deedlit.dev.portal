@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { FiGithub, FiLoader, FiLock, FiShield } from "react-icons/fi";
-import { StatusBanner } from "@carneirofc/ui";
+import { FiGithub, FiLoader, FiShield } from "react-icons/fi";
 import { auth, signIn, signInProviders } from "@/auth";
+import { buttonClass } from "@/components/button-class";
 import { PendingSubmitButton } from "@/components/PendingSubmitButton";
+import { Gate } from "@/components/scene/Gate";
+import { Horizon } from "@/components/scene/Horizon";
+import { Wordmark } from "@/components/Wordmark";
 import { clientKey, rateLimit, SIGN_IN_LIMIT, SIGN_IN_WINDOW_MS } from "@/lib/rate-limit";
 import { safeCallbackUrl } from "@/lib/safe-redirect";
 
@@ -71,74 +74,62 @@ export default async function LoginPage({
     await signIn(provider.id, { redirectTo: destination });
   }
 
-  return (
-    <main className="grid min-h-screen place-items-center px-4 py-10">
-      <div className="w-full max-w-sm">
-        <div className="mb-6 flex items-center gap-3">
-          <span className="grid h-10 w-10 place-items-center rounded-xl border border-accent/40 bg-accent/10 text-sm font-semibold tracking-wider text-accent">
-            DL
-          </span>
-          <div className="leading-tight">
-            <p className="text-[1rem] font-semibold tracking-tight text-text">deedlit.dev</p>
-            <p className="font-[var(--font-mono)] text-[10px] uppercase tracking-widest text-muted">
-              service portal
-            </p>
-          </div>
-        </div>
+  const refusal =
+    message ??
+    (providers.length === 0 ? "No sign-in provider is configured on this deployment." : null);
 
-        <section className="rounded-2xl border border-line/70 bg-surface/80 p-6 shadow-soft">
-          <h1 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
-            <FiLock className="h-4 w-4 text-accent" aria-hidden />
-            Sign in
+  return (
+    <main
+      className="scene gate-page flex min-h-screen flex-col justify-end"
+      data-refused={refusal !== null}
+    >
+      <Horizon id="login" height={560} />
+      {/* Below `lg` the panel hangs on the wall below the gate. */}
+      <div className="absolute inset-x-0 bottom-0 h-92 bg-[var(--stone)] lg:hidden" />
+      <div className="absolute inset-x-0 top-0 bottom-92 lg:bottom-0 lg:left-[34%]">
+        <Gate />
+      </div>
+
+      <div className="page-width relative py-8 lg:py-[8vh]">
+        <section className="slab max-w-md py-6 pr-14 pl-7">
+          <Wordmark className="mb-6" />
+          <h1 className="font-display text-title font-bold">
+            {signedOut && !refusal ? "The gate is shut behind you" : "Who goes there?"}
           </h1>
-          <p className="mt-2 text-sm text-muted">
-            The portal lists the cluster&apos;s services and their health. It is private: only
-            allow-listed accounts get in.
+          <p className="mt-3 text-ink-soft">
+            {signedOut && !refusal
+              ? "You are signed out. Sign in again to come back."
+              : "Sign in to reach the services behind this gate. Only accounts on the allow-list get in."}
           </p>
 
-          {signedOut && !message && (
-            <p className="mt-4 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-600 dark:text-emerald-400">
-              You have been signed out.
+          {refusal && (
+            <p role="alert" className="mt-4 border-l-4 border-pink pl-3 font-semibold text-pink">
+              {refusal}
             </p>
           )}
 
-          {message && (
-            <div className="mt-4">
-              <StatusBanner tone="error">{message}</StatusBanner>
-            </div>
-          )}
-
-          {providers.length === 0 ? (
-            <div className="mt-6">
-              <StatusBanner tone="error">
-                No sign-in provider is configured on this deployment.
-              </StatusBanner>
-            </div>
-          ) : (
-            <div className="mt-6 flex flex-col gap-3">
-              {providers.map((provider) => (
-                <form action={startSignIn} key={provider.id}>
+          <div className="mt-6 flex flex-col items-start gap-3">
+            {providers.map((provider) => {
+              const ProviderIcon = provider.id === "github" ? FiGithub : FiShield;
+              return (
+                <form action={startSignIn} key={provider.id} className="w-full">
                   <input type="hidden" name="provider" value={provider.id} />
                   <PendingSubmitButton
-                    className="focus-ring flex w-full items-center justify-center gap-2 rounded-lg border border-line/80 bg-base/60 px-4 py-2.5 text-sm! font-medium transition hover:border-accent/60 hover:bg-accent/10 hover:text-accent motion-safe:active:scale-[0.98]"
+                    className={buttonClass("solid", "w-full")}
                     pendingChildren={
                       <>
-                        <FiLoader className="h-4 w-4 motion-safe:animate-spin" aria-hidden />
-                        Redirecting to {provider.label}…
+                        <FiLoader className="size-4 motion-safe:animate-spin" aria-hidden />
+                        Opening the gate…
                       </>
                     }
                   >
-                    {provider.id === "github" ? (
-                      <FiGithub className="h-4 w-4" aria-hidden />
-                    ) : (
-                      <FiShield className="h-4 w-4" aria-hidden />
-                    )}
+                    <ProviderIcon className="size-4" aria-hidden />
                     {provider.label}
                   </PendingSubmitButton>
                 </form>
-              ))}
-            </div>
-          )}
+              );
+            })}
+          </div>
         </section>
       </div>
     </main>
