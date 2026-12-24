@@ -48,6 +48,9 @@ ENV PATH=/opt/node/bin:${PATH}
 
 # ---- Stage 1: dependencies -------------------------------------------------
 FROM node AS deps
+# Inherited from the node stage already; repeated because hadolint checks each
+# stage on its own (DL4006).
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 ARG PNPM_VERSION=12.29.0
 ARG PNPM_SHA512=983aee2829ac194aa37dd3e7f14b84f1ffc0cb33a73388ce39c57e6e23255304d9d899e6649db3d099f46acccdc5a322051ee7a7ca8abd4abe869fb31d86d341
 RUN curl -fsSLo /tmp/pnpm.tgz "https://registry.npmjs.org/@pnpm/exe.linux-x64/-/exe.linux-x64-${PNPM_VERSION}.tgz" \
