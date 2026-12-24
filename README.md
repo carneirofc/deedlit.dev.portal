@@ -5,17 +5,16 @@ every service the cluster publishes, with live in-cluster health, plus an
 account page that shows who you are signed in as and why you were let in.
 Sign-in is GitHub OAuth and/or a generic OIDC issuer, both allow-listed.
 
-Deployed by `deedlit.dev.infra` at `portal.deedlit.dev`, public through the
-Cloudflare Tunnel (sign-in is allow-listed; nothing is anonymous). **Every route requires a session** except `/login`,
-`/api/auth/*`, `/api/health` and `/robots.txt` (`src/lib/public-paths.ts`).
+Deployed by `deedlit.dev.infra`, which owns the host and how it is exposed.
+**Every route requires a session** except `/login`, `/api/auth/*`,
+`/api/health` and `/robots.txt` (`src/lib/public-paths.ts`).
 A request that arrives through Cloudflare gets a 404 on every path unless
-`PORTAL_ALLOW_PUBLIC_EDGE=true` (`src/lib/edge.ts`; the production chart sets
-it), and every request without a session counts against a per-client budget of
+`PORTAL_ALLOW_PUBLIC_EDGE=true` (`src/lib/edge.ts`), and every request without a session counts against a per-client budget of
 120 a minute, IPv6 clients per /64.
 
 | Route                       | What it is                                                     |
 | --------------------------- | -------------------------------------------------------------- |
-| `/`                         | Services: summary, search, status filter, cards by category    |
+| `/`                         | Services: the skyline, search, health filter, down first       |
 | `/account`                  | Identity, provider, account id, which rule granted access      |
 | `/login`                    | Sign-in (public)                                               |
 | `/api/portal/services`      | The dashboard data as JSON (session required, 30 req/min)      |
@@ -26,7 +25,8 @@ The services list is not code: an Ingress labelled
 `app.deedlit.dev/expose=true` with `portal.deedlit.dev/*` annotations becomes
 a card. See `src/features/services/README.md`.
 
-The shared component library `@carneirofc/ui` (source:
+The look is one idea, the view from a gatehouse, described under Design in
+`AGENTS.md`. The shared component library `@carneirofc/ui` (source:
 `carneirofc/deedlit.dev.ui`) is **vendored** as a packed tarball in `vendor/`
 and referenced with a `file:` dependency, so installs and image builds need no
 GitHub Packages token.
@@ -42,8 +42,18 @@ pnpm dev      # http://localhost:3001
 
 Copy `.env.example` to `.env.local` and fill in the auth provider(s) you want
 to test against. Outside a cluster there is no ServiceAccount token, so the
-dashboard falls back to the static list in
-`src/features/services/data/local-services.ts` (every card "unknown").
+page falls back to the invented list in
+`src/features/services/data/local-services.ts` (every one "not probed").
+
+### Keyboard
+
+| Key           | Does                                                              |
+| ------------- | ----------------------------------------------------------------- |
+| `/`           | Focuses the search                                                |
+| `Enter`       | In the search, opens the marked best match; on a row, opens it    |
+| Arrows        | Move between services; up from the first returns to the search    |
+| `Home`, `End` | First and last service                                            |
+| `Esc`         | On a row, back to the search; in the search, clears it            |
 
 ```bash
 pnpm test            # vitest: auth, redirects, public paths, discovery, CSP, …
