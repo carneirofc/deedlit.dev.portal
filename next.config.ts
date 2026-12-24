@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -20,4 +21,18 @@ const nextConfig: NextConfig = {
   }
 };
 
-export default nextConfig;
+/**
+ * `pnpm dev:local` swaps the cluster snapshot for made-up services. Tied to the
+ * dev server phase as well as the variable, so no build can ever contain it.
+ */
+export default function config(phase: string): NextConfig {
+  if (phase !== PHASE_DEVELOPMENT_SERVER || process.env.PORTAL_DEMO_SERVICES !== "true") {
+    return nextConfig;
+  }
+  return {
+    ...nextConfig,
+    turbopack: {
+      resolveAlias: { "@/features/services/server/snapshot": "./dev/demo-snapshot.ts" }
+    }
+  };
+}
