@@ -71,6 +71,8 @@
 - **Exposure is the infra repo's decision** and is documented there. What this app enforces: `src/lib/edge.ts` recognises a request that came through Cloudflare by its headers, and unless `PORTAL_ALLOW_PUBLIC_EDGE=true` such a request gets a bare 404 before any other work, so a private deployment stays private even if a stray tunnel route appears.
 
 ## Work Guidance
+- This Next.js version differs from what you may remember. Read the relevant guide in `node_modules/next/dist/docs/` before using one of its APIs, and heed deprecation notices.
+- `agentRules` and `experimental.agentUpgrade` are off in `next.config.ts` because `next dev` would otherwise rewrite this file on every start. `pnpm audit` in CI covers what the upgrade reminders did.
 - Keep changes package-local; promote reusable UI to `deedlit.dev.ui` rather than duplicating it here.
 - Service listings are data from the cluster, not code here — to add a service, annotate its Ingress in `deedlit.dev.infra`.
 
@@ -80,13 +82,3 @@
 - Container: build from the repo root, then check anonymously: `/api/health` → 200, `/login` → 200, `/api/portal/services` → 401, `/` and `/account` → 307 to `/login`, any unknown path → 307 to `/login` (not 404 — anonymous callers learn nothing about which routes exist). With a session: `/` and `/account` → 200, `/login` → 307 to `/`.
 - `pnpm test` also covers the public-path allow-list (`src/lib/public-paths.test.ts`), the services page's counting, grouping, ordering, headline and keyboard movement (`src/features/services/lib/*.test.ts`), and theme contrast (`src/styles/tokens.test.ts`).
 - `pnpm lint` (Biome) must stay at zero errors for this package. There are no browser tests; check UI changes against a production build (`pnpm build`, then `node .next/standalone/server.js` with `AUTH_SECRET`, `AUTH_URL=http://127.0.0.1:3001` and a provider configured). Local health is always "not probed": to see up, down or degraded, swap `server/snapshot.ts` for fixtures in a scratch copy, never in this tree.
-
-<!-- BEGIN:nextjs-agent-rules -->
-
-# This is NOT the Next.js you know
-
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->

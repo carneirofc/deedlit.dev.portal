@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // `next dev` would otherwise rewrite blocks in AGENTS.md on every start.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   // Don't advertise the framework. Everything else security-header shaped
   // lives in src/proxy.ts, where the per-request CSP nonce is generated.
   poweredByHeader: false,
