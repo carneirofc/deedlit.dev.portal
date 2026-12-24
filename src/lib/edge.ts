@@ -2,8 +2,8 @@
  * Which network path a request took, and whether this deployment accepts it.
  *
  * Private is the default: unless `PORTAL_ALLOW_PUBLIC_EDGE` says otherwise, the
- * portal expects to be reached over WireGuard only. The chart derives the flag
- * from `ingress.public`. The edge is configuration held somewhere else, applied
+ * portal expects to be reached over WireGuard only. The chart sets the flag
+ * (`allowPublicEdge`). The edge is configuration held somewhere else, applied
  * by a different tool, and it can lag the repo or be re-added by mistake. This
  * module makes the app enforce the rule itself, so a stray tunnel route degrades
  * to a 404 instead of a public login page.
