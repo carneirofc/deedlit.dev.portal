@@ -54,14 +54,14 @@ describe("isAllowedHost", () => {
 
   it.each([
     ["deedlit.dev", true],
-    ["auth.deedlit.dev", true],
+    ["fake-id.deedlit.dev", true],
     ["a.b.deedlit.dev", true],
     ["login.evil.example", false],
     ["xdeedlit.dev", false],
     ["deedlit.dev.evil.example", false],
     ["*.deedlit.dev", false],
     ["a..deedlit.dev", false],
-    ["auth.deedlit.dev/path", false]
+    ["fake-id.deedlit.dev/path", false]
   ])("%s → %s", (host, allowed) => {
     expect(isAllowedHost(host, suffixes)).toBe(allowed);
   });
@@ -73,15 +73,15 @@ describe("toServiceApp", () => {
   const ingress = (overrides: { host?: string; annotations?: Record<string, string> } = {}) => ({
     metadata: {
       name: "registry",
-      namespace: "zot",
+      namespace: "images",
       uid: "uid-1",
       annotations: overrides.annotations ?? {}
     },
     spec: {
       rules: [
         {
-          host: overrides.host ?? "registry.deedlit.dev",
-          http: { paths: [{ backend: { service: { name: "zot", port: { number: 5000 } } } }] }
+          host: overrides.host ?? "fake-images.deedlit.dev",
+          http: { paths: [{ backend: { service: { name: "images", port: { number: 5000 } } } }] }
         }
       ]
     }
@@ -93,70 +93,70 @@ describe("toServiceApp", () => {
       new Map()
     );
 
-    expect(app?.probeUrl).toBe("http://zot.zot.svc.cluster.local:5000/");
-    expect(app?.namespace).toBe("zot");
+    expect(app?.probeUrl).toBe("http://images.images.svc.cluster.local:5000/");
+    expect(app?.namespace).toBe("images");
   });
 
   it("keeps the bare-host URL and omits links when neither is annotated", () => {
     const app = toServiceApp(ingress(), new Map());
-    expect(app?.url).toBe("https://registry.deedlit.dev");
+    expect(app?.url).toBe("https://fake-images.deedlit.dev");
     expect(app).not.toHaveProperty("links");
   });
 
-  it("applies portal.deedlit.dev/path and /links (Keycloak's real annotations)", () => {
+  it("applies portal.deedlit.dev/path and /links", () => {
     const app = toServiceApp(
       ingress({
-        host: "auth.deedlit.dev",
+        host: "fake-id.deedlit.dev",
         annotations: {
-          "portal.deedlit.dev/path": "/realms/deedlit/account",
+          "portal.deedlit.dev/path": "/realms/fake/account",
           "portal.deedlit.dev/links": JSON.stringify([
-            { label: "OIDC issuer", url: "/realms/deedlit" },
-            { label: "OIDC discovery", url: "/realms/deedlit/.well-known/openid-configuration" },
-            { label: "Admin console (WireGuard)", url: "https://auth-admin.deedlit.dev/admin/" }
+            { label: "OIDC issuer", url: "/realms/fake" },
+            { label: "OIDC discovery", url: "/realms/fake/.well-known/openid-configuration" },
+            { label: "Admin console", url: "https://admin.fake-id.deedlit.dev/admin/" }
           ])
         }
       }),
       new Map()
     );
 
-    expect(app?.url).toBe("https://auth.deedlit.dev/realms/deedlit/account");
+    expect(app?.url).toBe("https://fake-id.deedlit.dev/realms/fake/account");
     expect(app?.links).toEqual([
-      { label: "OIDC issuer", url: "https://auth.deedlit.dev/realms/deedlit" },
+      { label: "OIDC issuer", url: "https://fake-id.deedlit.dev/realms/fake" },
       {
         label: "OIDC discovery",
-        url: "https://auth.deedlit.dev/realms/deedlit/.well-known/openid-configuration"
+        url: "https://fake-id.deedlit.dev/realms/fake/.well-known/openid-configuration"
       },
-      { label: "Admin console (WireGuard)", url: "https://auth-admin.deedlit.dev/admin/" }
+      { label: "Admin console", url: "https://admin.fake-id.deedlit.dev/admin/" }
     ]);
   });
 
   it("drops an Ingress whose host is off the allowed domain", () => {
-    expect(toServiceApp(ingress({ host: "keycloak-login.evil.example" }), new Map())).toBeNull();
+    expect(toServiceApp(ingress({ host: "lookalike-login.evil.example" }), new Map())).toBeNull();
   });
 
   it("honours PORTAL_ALLOWED_HOST_SUFFIXES", () => {
     vi.stubEnv("PORTAL_ALLOWED_HOST_SUFFIXES", "example.org, .lan");
     expect(toServiceApp(ingress({ host: "nas.lan" }), new Map())).not.toBeNull();
-    expect(toServiceApp(ingress({ host: "registry.deedlit.dev" }), new Map())).toBeNull();
+    expect(toServiceApp(ingress({ host: "fake-images.deedlit.dev" }), new Map())).toBeNull();
   });
 });
 
 describe("cardUrl", () => {
   it("is the bare host without a path", () => {
-    expect(cardUrl("auth.deedlit.dev", undefined)).toBe("https://auth.deedlit.dev");
-    expect(cardUrl("auth.deedlit.dev", "/")).toBe("https://auth.deedlit.dev");
+    expect(cardUrl("fake-id.deedlit.dev", undefined)).toBe("https://fake-id.deedlit.dev");
+    expect(cardUrl("fake-id.deedlit.dev", "/")).toBe("https://fake-id.deedlit.dev");
   });
 
   it("appends a valid path", () => {
-    expect(cardUrl("auth.deedlit.dev", "/realms/deedlit/account")).toBe(
-      "https://auth.deedlit.dev/realms/deedlit/account"
+    expect(cardUrl("fake-id.deedlit.dev", "/realms/fake/account")).toBe(
+      "https://fake-id.deedlit.dev/realms/fake/account"
     );
   });
 
   it.each(["//evil.example", "/../x", "https://evil.example", "x"])(
     "keeps the bare host for %s",
     (raw) => {
-      expect(cardUrl("auth.deedlit.dev", raw)).toBe("https://auth.deedlit.dev");
+      expect(cardUrl("fake-id.deedlit.dev", raw)).toBe("https://fake-id.deedlit.dev");
     }
   );
 });
@@ -165,35 +165,35 @@ describe("resolveLinkUrl", () => {
   const suffixes = ["deedlit.dev"];
 
   it("resolves a path against the card host", () => {
-    expect(resolveLinkUrl("/realms/deedlit", "auth.deedlit.dev", suffixes)).toBe(
-      "https://auth.deedlit.dev/realms/deedlit"
+    expect(resolveLinkUrl("/realms/fake", "fake-id.deedlit.dev", suffixes)).toBe(
+      "https://fake-id.deedlit.dev/realms/fake"
     );
   });
 
   it("accepts an https URL on an allowed host", () => {
-    expect(resolveLinkUrl("https://auth-admin.deedlit.dev/admin/", "auth.deedlit.dev", suffixes)).toBe(
-      "https://auth-admin.deedlit.dev/admin/"
+    expect(resolveLinkUrl("https://admin.fake-id.deedlit.dev/admin/", "fake-id.deedlit.dev", suffixes)).toBe(
+      "https://admin.fake-id.deedlit.dev/admin/"
     );
   });
 
   it.each([
-    "http://auth-admin.deedlit.dev/",
+    "http://admin.fake-id.deedlit.dev/",
     "https://evil.example/",
     "https://xdeedlit.dev/",
-    "https://user:pw@auth.deedlit.dev/",
-    "https://auth.deedlit.dev:8443/",
+    "https://user:pw@fake-id.deedlit.dev/",
+    "https://fake-id.deedlit.dev:8443/",
     "javascript:alert(1)",
     "//evil.example/x",
     "/../x",
     "not a url"
   ])("refuses %s", (raw) => {
-    expect(resolveLinkUrl(raw, "auth.deedlit.dev", suffixes)).toBeNull();
+    expect(resolveLinkUrl(raw, "fake-id.deedlit.dev", suffixes)).toBeNull();
   });
 });
 
 describe("parseLinks", () => {
   const suffixes = ["deedlit.dev"];
-  const parse = (raw: string | undefined) => parseLinks(raw, "auth.deedlit.dev", suffixes, "ns/ing");
+  const parse = (raw: string | undefined) => parseLinks(raw, "fake-id.deedlit.dev", suffixes, "ns/ing");
 
   it("returns nothing for absent, malformed or non-array input", () => {
     expect(parse(undefined)).toEqual([]);
@@ -203,16 +203,16 @@ describe("parseLinks", () => {
 
   it("keeps valid entries and drops bad ones", () => {
     const raw = JSON.stringify([
-      { label: "OIDC issuer", url: "/realms/deedlit" },
+      { label: "OIDC issuer", url: "/realms/fake" },
       { label: "Phish", url: "https://evil.example/" },
       { label: "", url: "/x" },
       { url: "/x" },
       null,
-      { label: "Admin", url: "https://auth-admin.deedlit.dev/admin/" }
+      { label: "Admin", url: "https://admin.fake-id.deedlit.dev/admin/" }
     ]);
     expect(parse(raw)).toEqual([
-      { label: "OIDC issuer", url: "https://auth.deedlit.dev/realms/deedlit" },
-      { label: "Admin", url: "https://auth-admin.deedlit.dev/admin/" }
+      { label: "OIDC issuer", url: "https://fake-id.deedlit.dev/realms/fake" },
+      { label: "Admin", url: "https://admin.fake-id.deedlit.dev/admin/" }
     ]);
   });
 
@@ -242,9 +242,9 @@ describe("dedupeByHost", () => {
 
   it("keeps one card per host, the first listed", () => {
     const result = dedupeByHost([
-      app("real", "auth.deedlit.dev"),
-      app("copy", "AUTH.deedlit.dev"),
-      app("other", "s3.deedlit.dev")
+      app("real", "fake-id.deedlit.dev"),
+      app("copy", "FAKE-ID.deedlit.dev"),
+      app("other", "fake-bucket.deedlit.dev")
     ]);
 
     expect(result.map((entry) => entry.id)).toEqual(["real", "other"]);
