@@ -70,15 +70,20 @@
 - `/api/health` is the unauthenticated liveness/readiness endpoint.
 - **Exposure is the infra repo's decision** and is documented there. What this app enforces: `src/lib/edge.ts` recognises a request that came through Cloudflare by its headers, and unless `PORTAL_ALLOW_PUBLIC_EDGE=true` such a request gets a bare 404 before any other work, so a private deployment stays private even if a stray tunnel route appears.
 
+## Local development
+- `pnpm dev:local` (`scripts/dev-local.mjs`) runs `next dev` on 3001 beside a throwaway OIDC issuer on 3019, both on loopback. It goes through the generic OIDC provider like any other issuer: **the app has no login bypass, and must not get one**. The secrets and the signing key are made per run and never written to disk.
+- It sets every sign-in variable itself, blank where unused, because Next fills only absent variables from `.env.local`. When the app starts to read a new `AUTH_*` or `PORTAL_*` variable, add it there.
+- `dev/demo-snapshot.ts` replaces `server/snapshot.ts` through a Turbopack alias in `next.config.ts`, only in the dev-server phase and only with `PORTAL_DEMO_SERVICES=true`, so no build can contain it. Keep both conditions, and never import from `dev/` in `src/`. Its states match the list in `scripts/dev-local.mjs`.
+- `agentRules` and `experimental.agentUpgrade` are off in `next.config.ts` because `next dev` would otherwise rewrite this file on every start. `pnpm audit` in CI covers what the upgrade reminders did.
+
 ## Work Guidance
 - This Next.js version differs from what you may remember. Read the relevant guide in `node_modules/next/dist/docs/` before using one of its APIs, and heed deprecation notices.
-- `agentRules` and `experimental.agentUpgrade` are off in `next.config.ts` because `next dev` would otherwise rewrite this file on every start. `pnpm audit` in CI covers what the upgrade reminders did.
 - Keep changes package-local; promote reusable UI to `deedlit.dev.ui` rather than duplicating it here.
 - Service listings are data from the cluster, not code here — to add a service, annotate its Ingress in `deedlit.dev.infra`.
 
 ## Verification
-- `pnpm exec tsc --noEmit --project .` · `pnpm test` · `pnpm build` · `pnpm dev`.
+- `pnpm exec tsc --noEmit --project .` · `pnpm test` · `pnpm build` · `pnpm dev:local`.
 - `pnpm test` (Vitest, `vitest.config.mts`) covers the security-critical rules: redirect validation, OIDC allow-lists and issuer checks, `stillAuthorized`/`hasUsableSecret`, GitHub sign-in, re-authorization and allow-list entries, rate-limit windows and client keys, the discovery annotation parsers and card host rules and the probe allow-list, `getJson` failure modes (against a local TLS server; needs `openssl`), the snapshot deadline/degraded paths, and the CSP. A fix to any of these ships with a test that fails without it.
 - Container: build from the repo root, then check anonymously: `/api/health` → 200, `/login` → 200, `/api/portal/services` → 401, `/` and `/account` → 307 to `/login`, any unknown path → 307 to `/login` (not 404 — anonymous callers learn nothing about which routes exist). With a session: `/` and `/account` → 200, `/login` → 307 to `/`.
 - `pnpm test` also covers the public-path allow-list (`src/lib/public-paths.test.ts`), the services page's counting, grouping, ordering, headline and keyboard movement (`src/features/services/lib/*.test.ts`), and theme contrast (`src/styles/tokens.test.ts`).
-- `pnpm lint` (Biome) must stay at zero errors for this package. There are no browser tests; check UI changes against a production build (`pnpm build`, then `node .next/standalone/server.js` with `AUTH_SECRET`, `AUTH_URL=http://127.0.0.1:3001` and a provider configured). Local health is always "not probed": to see up, down or degraded, swap `server/snapshot.ts` for fixtures in a scratch copy, never in this tree.
+- `pnpm lint` (Biome) must stay at zero errors for this package. There are no browser tests; check UI changes against a production build (`pnpm build`, then `node .next/standalone/server.js` with `AUTH_SECRET`, `AUTH_URL=http://127.0.0.1:3001` and a provider configured). Local health there is always "not probed"; use `pnpm dev:local` to see every other state.

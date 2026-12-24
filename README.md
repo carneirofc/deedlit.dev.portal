@@ -36,9 +36,29 @@ GitHub Packages token.
 Uses pnpm, at the version pinned by `packageManager` in `package.json`.
 
 ```bash
-pnpm install  # no registry token needed
-pnpm dev      # http://localhost:3001
+pnpm install    # no registry token needed
+pnpm dev:local  # http://localhost:3001 with a local sign-in and made-up services
+pnpm dev        # the same port, with the providers in .env.local
 ```
+
+### Without GitHub or the cluster
+
+`pnpm dev:local` needs no configuration and ignores the sign-in settings in
+`.env.local`. Next to the portal it starts a small OpenID Connect issuer on
+<http://localhost:3019>, and both listen on loopback only.
+
+- **Sign in** as _Local Keeper_, who is on the allow-list. _Local Stranger_ is
+  not, and shows the refusal.
+- **Switch what the portal shows** (services down, none at all, discovery
+  failing, slow, crashed) at <http://localhost:3019>, or through the _Demo
+  States_ service in the list.
+- `Ctrl+C` stops both. The secrets live only as long as the process, so a
+  restart signs you out.
+
+Cookies ignore the port, so signing in here replaces the session of another
+copy of the portal open on `localhost`.
+
+### With real providers
 
 Copy `.env.example` to `.env.local` and fill in the auth provider(s) you want
 to test against. Outside a cluster there is no ServiceAccount token, so the
