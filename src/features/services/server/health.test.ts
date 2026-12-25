@@ -10,7 +10,7 @@ describe("isProbeTargetAllowed", () => {
     ["http://a.b.c.svc.cluster.local/", false],
     ["http://169.254.169.254/latest/meta-data", false],
     ["not a url", false],
-    ["http://a.b.svc.cluster.local:9000/x", true]
+    ["http://a.b.svc.cluster.local:9000/x", true],
   ])("%s → %s", (url, allowed) => {
     expect(isProbeTargetAllowed(url)).toBe(allowed);
   });

@@ -3,7 +3,7 @@ import {
   authorizeGitHub,
   type GitHubGrant,
   parseGitHubUserRule,
-  reauthorizeGitHub
+  reauthorizeGitHub,
 } from "./github";
 
 const identity = (login: string, subject = "42") => ({ login, subject });
@@ -84,7 +84,6 @@ describe("AUTH_ALLOWED_GITHUB_USERS entries", () => {
     vi.stubEnv("AUTH_ALLOWED_GITHUB_USERS", "carneirofc:42");
 
     expect(await authorizeGitHub(profile("carneirofc", 42), undefined)).toEqual({ via: "user" });
-    // A re-registered login: same name, new account.
     expect(await authorizeGitHub(profile("carneirofc", 99), undefined)).toBeNull();
     expect(await authorizeGitHub(profile("other", 42), undefined)).toBeNull();
   });
@@ -122,7 +121,7 @@ describe("authorizeGitHub — org membership", () => {
     expect(await authorizeGitHub(profile, "token")).toEqual({
       via: "org",
       org: "acme",
-      team: "platform"
+      team: "platform",
     });
   });
 
@@ -130,7 +129,7 @@ describe("authorizeGitHub — org membership", () => {
     ["a pending membership", async () => Response.json({ state: "pending" })],
     ["a 404", async () => new Response("", { status: 404 })],
     ["a timeout", async () => Promise.reject(new DOMException("timed out", "TimeoutError"))],
-    ["a thrown error", async () => Promise.reject(new Error("boom"))]
+    ["a thrown error", async () => Promise.reject(new Error("boom"))],
   ])("denies on %s", async (_label, membership) => {
     mockGitHub(membership);
     expect(await authorizeGitHub(profile, "token")).toBeNull();

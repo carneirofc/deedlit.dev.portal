@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { CALLBACK_FALLBACK, safeAuthRedirect, safeCallbackUrl, sameOriginPath } from "./safe-redirect";
+import {
+  CALLBACK_FALLBACK,
+  safeAuthRedirect,
+  safeCallbackUrl,
+  sameOriginPath,
+} from "./safe-redirect";
 
 describe("safeCallbackUrl", () => {
-  // Query-decoded values, i.e. what `searchParams.callbackUrl` holds.
   it.each([
     ["tab", "/\t/evil.example"],
     ["LF", "/\n/evil.example"],
@@ -21,10 +25,8 @@ describe("safeCallbackUrl", () => {
     ["the login page", "/login"],
     ["the login page with a query", "/login?callbackUrl=/account"],
     ["null byte", "/account\u0000"],
-    // The parser would strip this tab and yield `/account/x`; it is refused
-    // anyway, because nothing honest needs one.
     ["tab inside a path", "/account/\tx"],
-    ["overlong", `/account/${"a".repeat(3000)}`]
+    ["overlong", `/account/${"a".repeat(3000)}`],
   ])("falls back on %s", (_label, raw) => {
     expect(safeCallbackUrl(raw)).toBe(CALLBACK_FALLBACK);
   });
@@ -38,7 +40,6 @@ describe("safeCallbackUrl", () => {
   it("preserves an app path, query and hash exactly", () => {
     expect(safeCallbackUrl("/account?x=1#y")).toBe("/account?x=1#y");
     expect(safeCallbackUrl("/?q=registry")).toBe("/?q=registry");
-    // Old bookmarks: next.config redirects these to `/` after sign-in.
     expect(safeCallbackUrl("/portal")).toBe("/portal");
   });
 
@@ -79,7 +80,7 @@ describe("safeAuthRedirect", () => {
     "https://portal.example.com.evil.example/",
     "http://portal.example.com/account",
     "javascript:alert(1)",
-    "not a url"
+    "not a url",
   ])("sends %s to the base URL", (url) => {
     expect(safeAuthRedirect(url, base)).toBe(base);
   });

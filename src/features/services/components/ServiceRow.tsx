@@ -1,4 +1,5 @@
-import { FiCopy, FiLink } from "react-icons/fi";
+import { cn } from "@carneirofc/ui";
+import { LuCopy, LuLink } from "react-icons/lu";
 import { CopyValueButton } from "@/features/services/components/CopyValueButton";
 import { ServiceGlyph } from "@/features/services/components/ServiceGlyph";
 import { ServiceLinks } from "@/features/services/components/ServiceLinks";
@@ -6,7 +7,6 @@ import { ROW_LINK } from "@/features/services/hooks/use-board-keys";
 import type { Copier } from "@/features/services/hooks/use-copy-feedback";
 import type { LocalServiceApp, ServiceHealth } from "@/features/services/types";
 
-/** The state in words. Colour and shape repeat it; they never carry it alone. */
 function healthText(health: ServiceHealth | undefined): string {
   switch (health?.state) {
     case "up":
@@ -22,27 +22,27 @@ interface ServiceRowProps {
   app: LocalServiceApp;
   health: ServiceHealth | undefined;
   copier: Copier;
-  /** Enter in the search box opens this one. */
   isTarget: boolean;
+  tiled: boolean;
 }
 
-/**
- * One service. The row is not a link, because `<a>` may not contain buttons:
- * the name carries it and stretches over the row, and every other control sits
- * above that overlay.
- */
-export function ServiceRow({ app, health, copier, isTarget }: ServiceRowProps) {
+export function ServiceRow({ app, health, copier, isTarget, tiled }: ServiceRowProps) {
   const state = health?.state ?? "unknown";
 
   return (
-    <article className="service-row slant" data-service-id={app.id} data-state={state} data-target={isTarget}>
-      <span className="service-plate slant" aria-hidden="true">
+    <article
+      className={cn("service-row", tiled && "panel on-pink")}
+      data-service-id={app.id}
+      data-state={state}
+      data-target={isTarget}
+    >
+      <span className="service-plate" aria-hidden="true">
         <ServiceGlyph icon={app.icon} />
       </span>
 
       <div className="min-w-0 flex-1">
         <div className="service-title">
-          <h3 className="min-w-0 font-display text-name font-semibold break-words">
+          <h3>
             <a
               href={app.url}
               target="_blank"
@@ -61,10 +61,9 @@ export function ServiceRow({ app, health, copier, isTarget }: ServiceRowProps) {
           </span>
         </div>
 
-        {/* Pulled up level with the host line, so the buttons add no height. */}
         <div className="flex items-start gap-1">
           <div className="min-w-0 flex-1">
-            <p className="truncate font-mono text-2xs text-ink-soft" title={app.host}>
+            <p className="truncate font-mono text-2xs text-muted" title={app.host}>
               {app.host}
               {app.namespace && ` · ${app.namespace}`}
             </p>
@@ -79,14 +78,14 @@ export function ServiceRow({ app, health, copier, isTarget }: ServiceRowProps) {
               value={app.host}
               what="hostname"
               serviceName={app.name}
-              icon={FiCopy}
+              icon={LuCopy}
               copier={copier}
             />
             <CopyValueButton
               value={app.url}
               what="URL"
               serviceName={app.name}
-              icon={FiLink}
+              icon={LuLink}
               copier={copier}
             />
           </div>

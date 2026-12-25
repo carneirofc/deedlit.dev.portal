@@ -9,11 +9,9 @@ interface ServiceSectionProps {
   health: ServiceHealthMap;
   copier: Copier;
   targetId: string | null;
-  /** Down services: across the page, in pink. */
   trouble?: boolean;
 }
 
-/** More failures than this are listed as rows: forty solid tiles say less than one headline. */
 const MAX_TILES = 6;
 
 export function ServiceSection({
@@ -23,16 +21,20 @@ export function ServiceSection({
   health,
   copier,
   targetId,
-  trouble = false
+  trouble = false,
 }: ServiceSectionProps) {
+  const tiled = trouble && apps.length <= MAX_TILES;
+
   return (
-    <section aria-labelledby={`group-${id}`} className={trouble ? "trouble mb-8" : "mb-6"}
-      // A section stays in one column unless it is too long for that to be fair.
-      data-long={apps.length > 8}>
-      <h2 id={`group-${id}`} className="section-title">
-        {label} <span className="font-normal">{apps.length}</span>
+    <section
+      aria-labelledby={`group-${id}`}
+      className={trouble ? "trouble mb-10" : "mb-8"}
+      data-long={apps.length > 8}
+    >
+      <h2 id={`group-${id}`} className="section-title title-md">
+        {label} <span>{apps.length}</span>
       </h2>
-      <div className={!trouble ? undefined : apps.length > MAX_TILES ? "service-columns" : "trouble-tiles"}>
+      <div className={tiled ? "trouble-tiles" : trouble ? "service-columns" : undefined}>
         {apps.map((app) => (
           <ServiceRow
             key={app.id}
@@ -40,6 +42,7 @@ export function ServiceSection({
             health={health[app.id]}
             copier={copier}
             isTarget={app.id === targetId}
+            tiled={tiled}
           />
         ))}
       </div>

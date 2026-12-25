@@ -1,14 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import {
-  copyKey,
-  copyStatusFor,
-  copyToClipboard
-} from "@/features/services/lib/copy-feedback";
+import { copyKey, copyStatusFor, copyToClipboard } from "@/features/services/lib/copy-feedback";
 
 describe("copyKey", () => {
   it("separates the same value copied under different names", () => {
     expect(copyKey("https://a.deedlit.dev", "URL")).not.toBe(
-      copyKey("https://a.deedlit.dev", "docs URL")
+      copyKey("https://a.deedlit.dev", "docs URL"),
     );
   });
 
@@ -26,7 +22,7 @@ describe("copyToClipboard", () => {
     expect(feedback).toEqual({
       key: copyKey("a.deedlit.dev", "hostname"),
       status: "copied",
-      message: "Copied hostname: a.deedlit.dev"
+      message: "Copied hostname: a.deedlit.dev",
     });
   });
 
@@ -49,7 +45,7 @@ describe("copyStatusFor", () => {
   const feedback = {
     key: copyKey("https://a.deedlit.dev", "URL"),
     status: "copied" as const,
-    message: ""
+    message: "",
   };
 
   it("flips only the button that was clicked", () => {

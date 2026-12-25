@@ -1,61 +1,33 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
-
-  // Carried over from the deedlit.dev monorepo's root biome.jsonc when the
-  // portal was split out. Keep the two in step where they overlap.
-
-  "vcs": {
-    "enabled": true,
-    "clientKind": "git",
-    "useIgnoreFile": true
-  },
-
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!**/.next", "!**/out", "!**/next-env.d.ts", "!**/playwright-report", "!**/test-results"]
+    "includes": ["**", "!**/next-env.d.ts"]
   },
-
-  // Configured but not applied to the tree; reformatting belongs in its own commit.
   "formatter": {
     "enabled": true,
-    "useEditorconfig": true,
     "indentStyle": "space",
     "indentWidth": 2,
     "lineWidth": 100,
     "lineEnding": "lf"
   },
-
-  // Tailwind v4 directives (@source/@theme/@apply) are parse errors otherwise.
-  "css": {
-    "parser": {
-      "tailwindDirectives": true
-    }
-  },
-
+  "css": { "parser": { "tailwindDirectives": true } },
   "linter": {
     "enabled": true,
     "rules": {
       "preset": "recommended",
-      // Same demotions as the monorepo: eslint-config-next only had six a11y
-      // rules, as warnings, so these stay visible without failing CI.
-      "a11y": {
-        "useButtonType": "warn",
-        "noSvgWithoutTitle": "warn",
-        "noStaticElementInteractions": "warn",
-        "noLabelWithoutControl": "warn",
-        "noNoninteractiveElementToInteractiveRole": "warn",
-        "useKeyWithClickEvents": "warn",
-        "useSemanticElements": "warn",
-        "useValidAnchor": "warn",
-        "useFocusableInteractive": "warn",
-        "useAnchorContent": "warn",
-        "noRedundantAlt": "warn"
-      },
       "correctness": {
-        "useExhaustiveDependencies": "warn"
+        "useExhaustiveDependencies": "error"
       },
       "style": {
-        "noNonNullAssertion": "warn",
+        "noHexColors": "error",
+        "noNonNullAssertion": "error",
+        "useConsistentTypeDefinitions": "error",
+        "useFilenamingConvention": {
+          "level": "error",
+          "options": { "filenameCases": ["kebab-case", "PascalCase"] }
+        },
         "noRestrictedImports": {
           "level": "error",
           "options": {
@@ -64,45 +36,42 @@
                 "allowImportNames": ["cn"],
                 "message": "The portal has its own look. Only the `cn` helper is used from this package."
               },
-              "@carneirofc/ui/styles.css": "It paints its own page and its fonts break the CSP."
+              "@carneirofc/ui/styles.css": "It paints its own page and its fonts break the CSP.",
+              "next/font/google": "Fonts are self-hosted from assets/fonts through src/app/fonts.ts."
             },
             "patterns": [
               {
                 "group": ["**/dev/**"],
                 "message": "dev/ is local-only and reaches the app through the Turbopack alias alone."
+              },
+              {
+                "group": ["react-icons/*", "!react-icons/lu"],
+                "message": "Icons come from one set: react-icons/lu."
               }
             ]
           }
         }
       },
       "suspicious": {
-        "noArrayIndexKey": "warn"
+        "noConsole": "error",
+        "noExplicitAny": "error",
+        "noImportCycles": "error"
       }
     },
-    "domains": {
-      "next": "recommended",
-      "react": "recommended"
-    }
+    "domains": { "next": "recommended", "react": "recommended" }
   },
-
   "assist": {
     "enabled": true,
-    "actions": {
-      "source": {
-        "organizeImports": "off"
-      }
-    }
+    "actions": { "source": { "organizeImports": "on" } }
   },
-
   "overrides": [
     {
-      // Module augmentation (e.g. src/types/next-auth.d.ts) widens third-party types.
-      "includes": ["**/*.d.ts"],
-      "linter": { "rules": { "suspicious": { "noExplicitAny": "off" } } }
+      "includes": ["src/styles/tokens.css"],
+      "linter": { "rules": { "style": { "noHexColors": "off" } } }
     },
     {
-      "includes": ["**/scripts/**", "**/*.config.{js,mjs,ts}", "**/postcss.config.js"],
-      "linter": { "rules": { "style": { "noCommonJs": "off" } } }
+      "includes": ["scripts/**", "src/lib/logger.ts"],
+      "linter": { "rules": { "suspicious": { "noConsole": "off" } } }
     }
   ]
 }

@@ -2,13 +2,8 @@ import type {
   HealthState,
   LocalServiceApp,
   ServiceCategory,
-  ServiceHealthMap
+  ServiceHealthMap,
 } from "@/features/services/types";
-
-/**
- * Pure presentation logic for the dashboard: counts, grouping and filtering.
- * Kept out of the components so it can be tested without a DOM.
- */
 
 export const CATEGORY_LABEL: Record<ServiceCategory, string> = {
   ops: "Operations",
@@ -17,10 +12,9 @@ export const CATEGORY_LABEL: Record<ServiceCategory, string> = {
   archive: "Archives",
   storage: "Storage",
   auth: "Identity",
-  other: "Other"
+  other: "Other",
 };
 
-/** Display order of the category sections. */
 const CATEGORY_ORDER: readonly ServiceCategory[] = [
   "ops",
   "workflow",
@@ -28,7 +22,7 @@ const CATEGORY_ORDER: readonly ServiceCategory[] = [
   "archive",
   "storage",
   "auth",
-  "other"
+  "other",
 ];
 
 export interface ServiceSummary {
@@ -36,7 +30,6 @@ export interface ServiceSummary {
   up: number;
   down: number;
   unknown: number;
-  /** Median probe round-trip of the services that answered; null when none did. */
   medianResponseMs: number | null;
 }
 
@@ -73,7 +66,7 @@ export function filterServices(
   apps: LocalServiceApp[],
   health: ServiceHealthMap,
   query: string,
-  status: StatusFilter
+  status: StatusFilter,
 ): LocalServiceApp[] {
   const needle = query.trim().toLowerCase();
 
@@ -87,7 +80,7 @@ export function filterServices(
       app.category,
       CATEGORY_LABEL[app.category] ?? "",
       app.description,
-      ...(app.links ?? []).map((link) => link.label)
+      ...(app.links ?? []).map((link) => link.label),
     ]
       .join(" ")
       .toLowerCase();
@@ -101,11 +94,6 @@ export interface CategoryGroup {
   apps: LocalServiceApp[];
 }
 
-/**
- * Groups by category in a fixed order, keeping the incoming order (the
- * `portal.deedlit.dev/order` sort from discovery) within each group. Empty
- * groups are dropped.
- */
 export function groupByCategory(apps: LocalServiceApp[]): CategoryGroup[] {
   const buckets = new Map<ServiceCategory, LocalServiceApp[]>();
   for (const app of apps) {
@@ -118,6 +106,6 @@ export function groupByCategory(apps: LocalServiceApp[]): CategoryGroup[] {
   return CATEGORY_ORDER.filter((category) => buckets.has(category)).map((category) => ({
     category,
     label: CATEGORY_LABEL[category],
-    apps: buckets.get(category) ?? []
+    apps: buckets.get(category) ?? [],
   }));
 }

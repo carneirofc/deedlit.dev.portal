@@ -1,7 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-// `rateLimit` keeps its windows in module state; a fresh module per test keeps
-// the cases independent.
 async function load() {
   vi.resetModules();
   return await import("./rate-limit");
@@ -39,11 +37,9 @@ describe("rateLimit", () => {
   it("evicts the oldest window at the cap instead of refusing everyone new", async () => {
     const { rateLimit } = await load();
 
-    // A flood of junk keys must not lock a newcomer out.
     for (let i = 0; i < 5_000; i++) rateLimit(`junk-${i}`, 10, 60_000);
     expect(rateLimit("newcomer", 10, 60_000).ok).toBe(true);
 
-    // The oldest junk window was the one dropped: it starts over at 1.
     for (let i = 0; i < 10; i++) rateLimit("newcomer", 10, 60_000);
     expect(rateLimit("newcomer", 10, 60_000).ok).toBe(false);
   });
@@ -57,7 +53,6 @@ describe("rateLimit", () => {
     vi.advanceTimersByTime(10_000);
 
     expect(rateLimit("after-expiry", 10, 60_000).ok).toBe(true);
-    // The victim's live window survived the sweep: still over its limit.
     expect(rateLimit("victim", 10, 60_000).ok).toBe(false);
   });
 });
@@ -75,18 +70,24 @@ describe("clientAddress", () => {
 
       expect(
         clientAddress(
-          headers({ "cf-connecting-ip": "203.0.113.7", "x-forwarded-for": "1.2.3.4, 10.0.9.9" })
-        )
+          headers({ "cf-connecting-ip": "203.0.113.7", "x-forwarded-for": "1.2.3.4, 10.0.9.9" }),
+        ),
       ).toBe("cf:203.0.113.7");
-      expect(clientAddress(headers({ "cf-connecting-ip": "2001:db8::1" }))).toBe("cf:2001:db8:0:0::/64");
+      expect(clientAddress(headers({ "cf-connecting-ip": "2001:db8::1" }))).toBe(
+        "cf:2001:db8:0:0::/64",
+      );
     });
 
     it("gives two tunnel clients separate keys even though XFF's last hop is shared", async () => {
       const { clientAddress } = await load();
       const tunnel = "10.0.9.9";
 
-      const a = clientAddress(headers({ "cf-connecting-ip": "203.0.113.7", "x-forwarded-for": tunnel }));
-      const b = clientAddress(headers({ "cf-connecting-ip": "198.51.100.2", "x-forwarded-for": tunnel }));
+      const a = clientAddress(
+        headers({ "cf-connecting-ip": "203.0.113.7", "x-forwarded-for": tunnel }),
+      );
+      const b = clientAddress(
+        headers({ "cf-connecting-ip": "198.51.100.2", "x-forwarded-for": tunnel }),
+      );
 
       expect(a).not.toBe(b);
     });
@@ -95,7 +96,9 @@ describe("clientAddress", () => {
       const { clientAddress } = await load();
 
       expect(
-        clientAddress(headers({ "cf-connecting-ip": "evil, 1.1.1.1", "x-forwarded-for": "10.0.0.1" }))
+        clientAddress(
+          headers({ "cf-connecting-ip": "evil, 1.1.1.1", "x-forwarded-for": "10.0.0.1" }),
+        ),
       ).toBe("10.0.0.1");
     });
   });
@@ -104,8 +107,12 @@ describe("clientAddress", () => {
     vi.stubEnv("PORTAL_ALLOW_PUBLIC_EDGE", "");
     const { clientAddress } = await load();
 
-    const a = clientAddress(headers({ "cf-connecting-ip": "203.0.113.7", "x-forwarded-for": "10.0.9.5" }));
-    const b = clientAddress(headers({ "cf-connecting-ip": "198.51.100.2", "x-forwarded-for": "10.0.9.5" }));
+    const a = clientAddress(
+      headers({ "cf-connecting-ip": "203.0.113.7", "x-forwarded-for": "10.0.9.5" }),
+    );
+    const b = clientAddress(
+      headers({ "cf-connecting-ip": "198.51.100.2", "x-forwarded-for": "10.0.9.5" }),
+    );
 
     expect(a).toBe("10.0.9.5");
     expect(b).toBe(a);

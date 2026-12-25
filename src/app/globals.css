@@ -1,49 +1,34 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
 @import "../styles/tokens.css";
-@import "../styles/shapes.css";
-@import "../styles/scene.css";
-@import "../styles/board.css";
-
-/* `@carneirofc/ui`'s stylesheet is deliberately not imported: it paints its own
-   page background, overlay and radii, and its @font-face rules point at gstatic,
-   which this app's CSP refuses. */
+@import "../styles/panels.css" layer(components);
+@import "../styles/scene.css" layer(components);
+@import "../styles/pages.css" layer(components);
+@import "../styles/board.css" layer(components);
 
 @source "../**/*.{ts,tsx}";
 
 @layer base {
   html {
-    background: var(--ground);
-    color: var(--ink);
-    color-scheme: light;
-    scrollbar-color: var(--rule-strong) transparent;
-  }
-
-  html[data-theme="dark"] {
-    color-scheme: dark;
+    background: var(--page);
+    color: var(--text);
+    scrollbar-color: var(--lavender) var(--page);
   }
 
   body {
-    font-family: var(--font-sans);
+    font-family: var(--font-zen);
     font-size: var(--text-sm);
     line-height: 1.5;
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Tailwind v4 dropped v3's pointer cursor on buttons. */
   button:not(:disabled) {
     cursor: pointer;
   }
 
   :focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 2px;
-  }
-
-  /* Grenze's default figures are old-style: its 1 reads as a small capital I. */
-  h1,
-  h2,
-  h3 {
-    font-variant-numeric: lining-nums;
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
   }
 
   ::selection {

@@ -10,7 +10,12 @@ beforeEach(() => {
 });
 
 describe("stillAuthorized", () => {
-  const github = { provider: "github", username: "alice", subject: "42", githubGrant: { via: "user" as const } };
+  const github = {
+    provider: "github",
+    username: "alice",
+    subject: "42",
+    githubGrant: { via: "user" as const },
+  };
 
   it("keeps a session whose rule still stands", () => {
     expect(stillAuthorized(github)).toBe(true);

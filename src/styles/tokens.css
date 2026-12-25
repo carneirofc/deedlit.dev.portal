@@ -1,95 +1,143 @@
-/* Every colour, font and measure the portal uses. Two editions of one scene:
-   the night watch (dark) and the day watch (light, ink on cool paper).
-
-   Colour has a job here, and only one each:
-     cyan      a service that answers, and links to it
-     lavender  where you are: focus, selection, the current page
-     pink      trouble. Nothing decorative may use it. */
-
-/* Outside the theme blocks: it follows whichever lavender is in force. */
-html {
-  --focus: var(--lavender);
-}
-
 :root {
-  --ground: #e4ecf9;
-  --panel: #f7faff;
-  --raised: #d2def3;
-  --ink: #0b0f1c;
-  --ink-soft: #434d69;
-  --rule: #aebcda;
-  --rule-strong: #0b0f1c;
-
-  --cyan: #00638c;
-  --lavender: #5638bd;
-  --pink: #b30d68;
+  color-scheme: light;
+  --page: #edf4ff;
+  --face: #ffffff;
+  --raised: #dde7fb;
+  --ink: #0b0910;
+  --text: #0f1220;
+  --muted: #4a5270;
+  --line: #b9c6e2;
+  --cyan: #006a9e;
+  --lavender: #5f45b8;
+  --pink: #b3128b;
   --on-accent: #ffffff;
+  --caption: #ffffff;
+  --marker: #c9f1ff;
+  --chosen: #0f1220;
+  --chosen-dot: #ffffff;
 
-  /* The scene. */
-  --sky: #f7faff;
-  --sky-dot: #0b0f1c;
-  --moon: #ffffff;
-  --moon-dot: #8f9dc0;
-  --ridge: #bccae6;
-  --ridge-near: #8b9bc0;
-  --stone: #0b0f1c;
-  --stone-edge: #f7faff;
-  --lit: #4fd4ff;
-  --fog: #56628a;
-  --mist: #dbe5f6;
+  --sky: #ffffff;
+  --sky-dot: #0b0910;
+  --stone: #0b0910;
+  --stone-edge: #ffffff;
+  --lit: #6fdcff;
+  --fog: #5d6688;
+  --mist: #dde7fb;
+
+  --rule: var(--lavender);
+  --focus: var(--lavender);
+  --frame-ink: linear-gradient(100deg, var(--cyan), var(--lavender));
+  --alarm-ink: linear-gradient(100deg, var(--cyan), var(--lavender) 45%, var(--pink));
+
+  --page-max: 1440px;
+  --gutter: 14px;
+  --margin: 24px;
+  --frame: 4px;
+
+  --quick: 0.14s;
+  --settle: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 html[data-theme="dark"] {
-  --ground: #080b14;
-  --panel: #0e1322;
-  --raised: #1a2138;
-  --ink: #edf1ff;
-  --ink-soft: #a6b1cf;
-  --rule: #29324f;
-  --rule-strong: #6573a3;
+  color-scheme: dark;
+  --page: #0a0c13;
+  --face: #04060d;
+  --raised: #1a2036;
+  --text: #eef1ff;
+  --muted: #a9b2d8;
+  --line: #2c3352;
+  --cyan: #24d7ff;
+  --lavender: #b09aff;
+  --pink: #ff59dd;
+  --on-accent: #0a0c13;
+  --caption: #04060d;
+  --marker: #3a1f4d;
+  --chosen: #b09aff;
+  --chosen-dot: #04060d;
 
-  --cyan: #2bd7ff;
-  --lavender: #b9a4ff;
-  --pink: #ff62ac;
-  --on-accent: #080b14;
-
-  --sky: #0b1020;
-  --sky-dot: #3b3c7c;
-  --moon: #d6ccff;
-  --moon-dot: #8f7fd6;
-  --ridge: #1c2446;
-  --ridge-near: #151b37;
-  --stone: #2c3763;
-  --stone-edge: #0b1020;
+  --sky: #0a0c13;
+  --sky-dot: #4b3f8f;
+  --stone: #323d6e;
+  --stone-edge: #0a0c13;
   --lit: #7fe9ff;
-  --fog: #7f8cbb;
-  --mist: #121830;
+  --fog: #8a96c4;
+  --mist: #141a30;
+}
+
+html[data-theme="comic"] {
+  --page: #f3e5c8;
+  --face: #fdf6e3;
+  --raised: #ecd9ae;
+  --ink: #15101a;
+  --text: #15101a;
+  --muted: #5a4a4c;
+  --line: #c9b38a;
+  --cyan: #005f8f;
+  --lavender: #5a35a8;
+  --pink: #b3005e;
+  --on-accent: #fffdf6;
+  --caption: #ffd84a;
+  --marker: #ffe680;
+  --chosen: #b3005e;
+  --chosen-dot: #ffd21f;
+
+  --sky: #8fd3e2;
+  --sky-dot: #0596bc;
+  --stone: #161118;
+  --stone-edge: #fdf6e3;
+  --lit: #fdd60e;
+  --fog: #5a4a4c;
+  --mist: #f3e5c8;
+
+  --rule: var(--ink);
+  --frame-ink: var(--ink);
+  --alarm-ink: var(--ink);
+  --button-edge: var(--ink);
+}
+
+@media (width < 720px) {
+  :root {
+    --gutter: 10px;
+    --margin: 12px;
+    --frame: 3px;
+  }
+}
+
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+  --font-weight-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
+  --blur-*: initial;
+  /* biome-ignore lint/correctness/noMissingVarFunction: Tailwind theme namespace, not a use of --text */
+  --text-*: initial;
+
+  --font-weight-normal: 400;
+  --font-weight-bold: 700;
+
+  --text-2xs: 0.8125rem;
+  --text-xs: 0.875rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
 }
 
 @theme inline {
-  --color-ground: var(--ground);
-  --color-panel: var(--panel);
+  --color-page: var(--page);
+  --color-face: var(--face);
   --color-raised: var(--raised);
-  --color-ink: var(--ink);
-  --color-ink-soft: var(--ink-soft);
-  --color-rule: var(--rule);
-  --color-rule-strong: var(--rule-strong);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
   --color-cyan: var(--cyan);
   --color-lavender: var(--lavender);
   --color-pink: var(--pink);
   --color-on-accent: var(--on-accent);
 
-  --font-sans: var(--font-body), system-ui, sans-serif;
-  --font-display: var(--font-grenze), Georgia, serif;
-  --font-mono: var(--font-code), ui-monospace, monospace;
-}
-
-@theme {
-  --text-2xs: 0.75rem;
-  --text-xs: 0.8125rem;
-  --text-sm: 0.875rem;
-  --text-name: 1.25rem;
-  --text-name--line-height: 1.15;
-  --text-title: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
-  --text-title--line-height: 1;
+  --font-sans: var(--font-zen);
+  --font-display: var(--font-grenze);
+  --font-mono: var(--font-plex);
 }
