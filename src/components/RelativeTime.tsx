@@ -12,7 +12,6 @@ export function relativeTime(iso: string, now: number): string {
   return `${Math.round(minutes / 60)} h ago`;
 }
 
-/** Re-renders every `TICK_MS` so "checked 10s ago" keeps counting. */
 export function useNow(): number {
   const [now, setNow] = useState(() => Date.now());
 
@@ -24,10 +23,6 @@ export function useNow(): number {
   return now;
 }
 
-/**
- * The server and the browser render this a few seconds apart, so the text is
- * allowed to differ at hydration; the absolute time is in `dateTime`/`title`.
- */
 export function RelativeTime({ iso, now }: { iso: string; now?: number }) {
   const ticking = useNow();
   return (

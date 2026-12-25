@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  filterServices,
-  groupByCategory,
-  summarize
-} from "@/features/services/lib/summary";
+import { filterServices, groupByCategory, summarize } from "@/features/services/lib/summary";
 import type { LocalServiceApp, ServiceHealthMap } from "@/features/services/types";
 
 function app(id: string, overrides: Partial<LocalServiceApp> = {}): LocalServiceApp {
@@ -16,7 +12,7 @@ function app(id: string, overrides: Partial<LocalServiceApp> = {}): LocalService
     category: "ops",
     icon: "generic",
     order: 0,
-    ...overrides
+    ...overrides,
   };
 }
 
@@ -28,7 +24,7 @@ describe("summarize", () => {
     const health: ServiceHealthMap = {
       a: { state: "up", responseTime: 10, checkedAt: at },
       b: { state: "down", responseTime: 3000, checkedAt: at },
-      c: { state: "unknown", checkedAt: at }
+      c: { state: "unknown", checkedAt: at },
     };
 
     expect(summarize(apps, health)).toEqual({
@@ -36,7 +32,7 @@ describe("summarize", () => {
       up: 1,
       down: 1,
       unknown: 2,
-      medianResponseMs: 10
+      medianResponseMs: 10,
     });
   });
 
@@ -46,7 +42,7 @@ describe("summarize", () => {
       a: { state: "up", responseTime: 10, checkedAt: at },
       b: { state: "up", responseTime: 30, checkedAt: at },
       c: { state: "up", responseTime: 21, checkedAt: at },
-      d: { state: "up", responseTime: 100, checkedAt: at }
+      d: { state: "up", responseTime: 100, checkedAt: at },
     };
     expect(summarize(apps, health).medianResponseMs).toBe(26);
   });
@@ -60,11 +56,11 @@ describe("summarize", () => {
 describe("filterServices", () => {
   const apps = [
     app("images", { name: "Image Registry", namespace: "registry" }),
-    app("books", { name: "Reading Room", category: "media", description: "Ebook library" })
+    app("books", { name: "Reading Room", category: "media", description: "Ebook library" }),
   ];
   const health: ServiceHealthMap = {
     images: { state: "up", checkedAt: at },
-    books: { state: "down", checkedAt: at }
+    books: { state: "down", checkedAt: at },
   };
 
   it("matches name, host, namespace, category label and description", () => {
@@ -85,11 +81,11 @@ describe("filterServices", () => {
     const withLinks = [
       ...apps,
       app("identity", {
-        links: [{ label: "OIDC issuer", url: "https://identity.example.com/realms/home" }]
-      })
+        links: [{ label: "OIDC issuer", url: "https://identity.example.com/realms/home" }],
+      }),
     ];
     expect(filterServices(withLinks, health, "oidc issuer", "all").map((a) => a.id)).toEqual([
-      "identity"
+      "identity",
     ]);
   });
 });
@@ -99,12 +95,12 @@ describe("groupByCategory", () => {
     const groups = groupByCategory([
       app("b", { category: "media" }),
       app("a", { category: "ops" }),
-      app("c", { category: "media" })
+      app("c", { category: "media" }),
     ]);
 
     expect(groups.map((g) => [g.category, g.apps.map((a) => a.id)])).toEqual([
       ["ops", ["a"]],
-      ["media", ["b", "c"]]
+      ["media", ["b", "c"]],
     ]);
   });
 });

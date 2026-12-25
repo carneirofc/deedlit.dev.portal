@@ -1,7 +1,6 @@
 import { type RefObject, useEffect } from "react";
 import { isMoveKey, isSearchShortcut, moveIndex } from "@/features/services/lib/keyboard";
 
-/** Marks a row's main link: what arrow keys move between and Enter opens. */
 export const ROW_LINK = "data-row-link";
 
 function rowLinks(list: HTMLElement | null): HTMLAnchorElement[] {
@@ -18,15 +17,10 @@ function isTyping(target: EventTarget | null): boolean {
 interface BoardKeys {
   searchRef: RefObject<HTMLInputElement | null>;
   listRef: RefObject<HTMLElement | null>;
-  /** Id of the service Enter opens from the search box, if any. */
   targetId: string | null;
   onClear: () => void;
 }
 
-/**
- * Focus itself is the selection: arrows move real focus between the row links,
- * so Enter, Ctrl+Enter and the screen reader behave as on any other link.
- */
 export function useBoardKeys({ searchRef, listRef, targetId, onClear }: BoardKeys) {
   useEffect(() => {
     const focusSearch = () => {

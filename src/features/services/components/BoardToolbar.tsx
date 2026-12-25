@@ -1,12 +1,12 @@
 import type { RefObject } from "react";
-import { FiSearch } from "react-icons/fi";
+import { LuSearch } from "react-icons/lu";
 import type { ServiceSummary, StatusFilter } from "@/features/services/lib/summary";
 
 const FILTERS: { value: StatusFilter; label: string; count: keyof ServiceSummary }[] = [
   { value: "all", label: "All", count: "total" },
   { value: "down", label: "Down", count: "down" },
   { value: "up", label: "Up", count: "up" },
-  { value: "unknown", label: "Not probed", count: "unknown" }
+  { value: "unknown", label: "Not probed", count: "unknown" },
 ];
 
 interface BoardToolbarProps {
@@ -24,14 +24,14 @@ export function BoardToolbar({
   onQuery,
   status,
   onStatus,
-  summary
+  summary,
 }: BoardToolbarProps) {
   return (
-    <div className="sticky top-0 z-30 bg-ground">
-      <div className="page-width flex flex-wrap items-center gap-x-6 gap-y-2 py-3">
-        <label className="relative flex w-full items-center sm:w-80 lg:w-96">
+    <div className="toolbar">
+      <div className="page">
+        <label className="search">
           <span className="sr-only">Search services</span>
-          <FiSearch className="pointer-events-none absolute left-3 size-4 text-ink-soft" aria-hidden />
+          <LuSearch aria-hidden />
           <input
             ref={searchRef}
             type="search"
@@ -41,29 +41,27 @@ export function BoardToolbar({
             aria-keyshortcuts="/"
             autoComplete="off"
             spellCheck={false}
-            className="h-10 w-full border-2 border-rule-strong bg-panel pr-10 pl-9 text-[1rem] placeholder:text-ink-soft focus:border-lavender focus:outline-none sm:text-sm"
           />
-          {!query && (
-            <kbd className="key pointer-events-none absolute right-2.5 max-sm:hidden">/</kbd>
-          )}
+          {!query && <kbd className="key max-sm:hidden">/</kbd>}
         </label>
 
-        <fieldset className="flex flex-wrap">
+        <fieldset className="picker health-filter">
           <legend className="sr-only">Filter by health</legend>
           {FILTERS.map(({ value, label, count }) => (
             <button
               key={value}
               type="button"
               aria-pressed={status === value}
+              data-alarm={value === "down"}
               onClick={() => onStatus(value)}
-              className="slant min-h-9 px-3 text-xs font-semibold whitespace-nowrap text-ink-soft transition-colors duration-100 [--cut:0.5rem] hover:text-ink aria-pressed:text-ground aria-pressed:[--fill:var(--ink)]"
+              className="panel picker-option"
             >
               {label} <span className="tabular-nums">{summary[count]}</span>
             </button>
           ))}
         </fieldset>
 
-        <p className="ml-auto flex items-center gap-2 text-2xs text-ink-soft max-xl:hidden">
+        <p className="ml-auto flex items-center gap-2 text-2xs text-muted max-xl:hidden">
           <kbd className="key">↑</kbd>
           <kbd className="key">↓</kbd>
           <kbd className="key">←</kbd>

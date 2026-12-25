@@ -5,17 +5,9 @@ const cell = (column: number, row: number, span = 1): Box => ({
   left: column * 110,
   top: row * 50,
   width: 100 * span + 10 * (span - 1),
-  height: 40
+  height: 40,
 });
 
-/**
- * One wide down row, then three columns of uneven length read top to bottom:
- *
- *   0 0 0
- *   1 4 6
- *   2 5
- *   3
- */
 const boxes: Box[] = [
   cell(0, 0, 3),
   cell(0, 1),
@@ -23,7 +15,7 @@ const boxes: Box[] = [
   cell(0, 3),
   cell(1, 1),
   cell(1, 2),
-  cell(2, 1)
+  cell(2, 1),
 ];
 
 describe("moveIndex", () => {
@@ -50,7 +42,6 @@ describe("moveIndex", () => {
 
   it("leaves for the search box from the first row only", () => {
     expect(moveIndex(boxes, 0, "ArrowUp")).toBe(-1);
-    // No row above it, but the list has not started here: carry on backwards.
     expect(moveIndex([cell(0, 0), cell(1, 0)], 1, "ArrowUp")).toBe(0);
   });
 
@@ -88,7 +79,7 @@ describe("isSearchShortcut", () => {
     key,
     ctrlKey: held.includes("Control"),
     metaKey: held.includes("Meta"),
-    getModifierState: (name: string) => held.includes(name)
+    getModifierState: (name: string) => held.includes(name),
   });
 
   it("is a bare slash outside a text field", () => {

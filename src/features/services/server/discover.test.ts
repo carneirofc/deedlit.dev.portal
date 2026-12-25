@@ -10,14 +10,14 @@ import {
   cardUrl,
   dedupeByHost,
   getJson,
-  MAX_SERVICE_LINKS,
-  parseLinks,
-  resolveLinkUrl,
   isAllowedHost,
   isValidDnsLabel,
+  MAX_SERVICE_LINKS,
   parseHealthPath,
+  parseLinks,
   parsePort,
-  toServiceApp
+  resolveLinkUrl,
+  toServiceApp,
 } from "./discover";
 
 describe("annotation parsers", () => {
@@ -25,7 +25,7 @@ describe("annotation parsers", () => {
     "parseHealthPath rejects %s back to /",
     (raw) => {
       expect(parseHealthPath(raw)).toBe("/");
-    }
+    },
   );
 
   it("parseHealthPath accepts a simple path with a query", () => {
@@ -61,7 +61,7 @@ describe("isAllowedHost", () => {
     ["deedlit.dev.evil.example", false],
     ["*.deedlit.dev", false],
     ["a..deedlit.dev", false],
-    ["fake-id.deedlit.dev/path", false]
+    ["fake-id.deedlit.dev/path", false],
   ])("%s → %s", (host, allowed) => {
     expect(isAllowedHost(host, suffixes)).toBe(allowed);
   });
@@ -75,22 +75,22 @@ describe("toServiceApp", () => {
       name: "registry",
       namespace: "images",
       uid: "uid-1",
-      annotations: overrides.annotations ?? {}
+      annotations: overrides.annotations ?? {},
     },
     spec: {
       rules: [
         {
           host: overrides.host ?? "fake-images.deedlit.dev",
-          http: { paths: [{ backend: { service: { name: "images", port: { number: 5000 } } } }] }
-        }
-      ]
-    }
+          http: { paths: [{ backend: { service: { name: "images", port: { number: 5000 } } } }] },
+        },
+      ],
+    },
   });
 
   it("builds the probe URL from validated parts only", () => {
     const app = toServiceApp(
       ingress({ annotations: { "portal.deedlit.dev/health-path": "//evil.example/x" } }),
-      new Map()
+      new Map(),
     );
 
     expect(app?.probeUrl).toBe("http://images.images.svc.cluster.local:5000/");
@@ -112,11 +112,11 @@ describe("toServiceApp", () => {
           "portal.deedlit.dev/links": JSON.stringify([
             { label: "OIDC issuer", url: "/realms/fake" },
             { label: "OIDC discovery", url: "/realms/fake/.well-known/openid-configuration" },
-            { label: "Admin console", url: "https://admin.fake-id.deedlit.dev/admin/" }
-          ])
-        }
+            { label: "Admin console", url: "https://admin.fake-id.deedlit.dev/admin/" },
+          ]),
+        },
       }),
-      new Map()
+      new Map(),
     );
 
     expect(app?.url).toBe("https://fake-id.deedlit.dev/realms/fake/account");
@@ -124,9 +124,9 @@ describe("toServiceApp", () => {
       { label: "OIDC issuer", url: "https://fake-id.deedlit.dev/realms/fake" },
       {
         label: "OIDC discovery",
-        url: "https://fake-id.deedlit.dev/realms/fake/.well-known/openid-configuration"
+        url: "https://fake-id.deedlit.dev/realms/fake/.well-known/openid-configuration",
       },
-      { label: "Admin console", url: "https://admin.fake-id.deedlit.dev/admin/" }
+      { label: "Admin console", url: "https://admin.fake-id.deedlit.dev/admin/" },
     ]);
   });
 
@@ -149,7 +149,7 @@ describe("cardUrl", () => {
 
   it("appends a valid path", () => {
     expect(cardUrl("fake-id.deedlit.dev", "/realms/fake/account")).toBe(
-      "https://fake-id.deedlit.dev/realms/fake/account"
+      "https://fake-id.deedlit.dev/realms/fake/account",
     );
   });
 
@@ -157,7 +157,7 @@ describe("cardUrl", () => {
     "keeps the bare host for %s",
     (raw) => {
       expect(cardUrl("fake-id.deedlit.dev", raw)).toBe("https://fake-id.deedlit.dev");
-    }
+    },
   );
 });
 
@@ -166,14 +166,14 @@ describe("resolveLinkUrl", () => {
 
   it("resolves a path against the card host", () => {
     expect(resolveLinkUrl("/realms/fake", "fake-id.deedlit.dev", suffixes)).toBe(
-      "https://fake-id.deedlit.dev/realms/fake"
+      "https://fake-id.deedlit.dev/realms/fake",
     );
   });
 
   it("accepts an https URL on an allowed host", () => {
-    expect(resolveLinkUrl("https://admin.fake-id.deedlit.dev/admin/", "fake-id.deedlit.dev", suffixes)).toBe(
-      "https://admin.fake-id.deedlit.dev/admin/"
-    );
+    expect(
+      resolveLinkUrl("https://admin.fake-id.deedlit.dev/admin/", "fake-id.deedlit.dev", suffixes),
+    ).toBe("https://admin.fake-id.deedlit.dev/admin/");
   });
 
   it.each([
@@ -185,7 +185,7 @@ describe("resolveLinkUrl", () => {
     "javascript:alert(1)",
     "//evil.example/x",
     "/../x",
-    "not a url"
+    "not a url",
   ])("refuses %s", (raw) => {
     expect(resolveLinkUrl(raw, "fake-id.deedlit.dev", suffixes)).toBeNull();
   });
@@ -193,7 +193,8 @@ describe("resolveLinkUrl", () => {
 
 describe("parseLinks", () => {
   const suffixes = ["deedlit.dev"];
-  const parse = (raw: string | undefined) => parseLinks(raw, "fake-id.deedlit.dev", suffixes, "ns/ing");
+  const parse = (raw: string | undefined) =>
+    parseLinks(raw, "fake-id.deedlit.dev", suffixes, "ns/ing");
 
   it("returns nothing for absent, malformed or non-array input", () => {
     expect(parse(undefined)).toEqual([]);
@@ -208,11 +209,11 @@ describe("parseLinks", () => {
       { label: "", url: "/x" },
       { url: "/x" },
       null,
-      { label: "Admin", url: "https://admin.fake-id.deedlit.dev/admin/" }
+      { label: "Admin", url: "https://admin.fake-id.deedlit.dev/admin/" },
     ]);
     expect(parse(raw)).toEqual([
       { label: "OIDC issuer", url: "https://fake-id.deedlit.dev/realms/fake" },
-      { label: "Admin", url: "https://admin.fake-id.deedlit.dev/admin/" }
+      { label: "Admin", url: "https://admin.fake-id.deedlit.dev/admin/" },
     ]);
   });
 
@@ -223,7 +224,9 @@ describe("parseLinks", () => {
   });
 
   it(`keeps at most ${MAX_SERVICE_LINKS} links`, () => {
-    const raw = JSON.stringify(Array.from({ length: 12 }, (_, i) => ({ label: `L${i}`, url: `/p${i}` })));
+    const raw = JSON.stringify(
+      Array.from({ length: 12 }, (_, i) => ({ label: `L${i}`, url: `/p${i}` })),
+    );
     expect(parse(raw)).toHaveLength(MAX_SERVICE_LINKS);
   });
 });
@@ -237,14 +240,14 @@ describe("dedupeByHost", () => {
     description: "",
     category: "other",
     icon: "generic",
-    order: 0
+    order: 0,
   });
 
   it("keeps one card per host, the first listed", () => {
     const result = dedupeByHost([
       app("real", "fake-id.deedlit.dev"),
       app("copy", "FAKE-ID.deedlit.dev"),
-      app("other", "fake-bucket.deedlit.dev")
+      app("other", "fake-bucket.deedlit.dev"),
     ]);
 
     expect(result.map((entry) => entry.id)).toEqual(["real", "other"]);
@@ -264,20 +267,32 @@ describe("getJson always settles", () => {
       execFileSync(
         "openssl",
         [
-          "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1",
-          "-nodes", "-days", "1", "-subj", "/CN=127.0.0.1",
-          "-addext", "subjectAltName=IP:127.0.0.1",
-          "-keyout", join(dir, `${name}.key`), "-out", join(dir, `${name}.pem`)
+          "req",
+          "-x509",
+          "-newkey",
+          "ec",
+          "-pkeyopt",
+          "ec_paramgen_curve:prime256v1",
+          "-nodes",
+          "-days",
+          "1",
+          "-subj",
+          "/CN=127.0.0.1",
+          "-addext",
+          "subjectAltName=IP:127.0.0.1",
+          "-keyout",
+          join(dir, `${name}.key`),
+          "-out",
+          join(dir, `${name}.pem`),
         ],
-        { stdio: "ignore" }
+        { stdio: "ignore" },
       );
     selfSigned("server");
     selfSigned("other");
     ca = readFileSync(join(dir, "server.pem"), "utf8");
 
-    server = createServer(
-      { key: readFileSync(join(dir, "server.key")), cert: ca },
-      (req, res) => handler(req, res)
+    server = createServer({ key: readFileSync(join(dir, "server.key")), cert: ca }, (req, res) =>
+      handler(req, res),
     );
     await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
     url = `https://127.0.0.1:${(server.address() as AddressInfo).port}/x`;
@@ -293,13 +308,16 @@ describe("getJson always settles", () => {
 
   it("resolves a complete response", async () => {
     handler = (_req, res) => res.end('{"items":[]}');
-    await expect(getJson(url, credentials())).resolves.toEqual({ status: 200, body: '{"items":[]}' });
+    await expect(getJson(url, credentials())).resolves.toEqual({
+      status: 200,
+      body: '{"items":[]}',
+    });
   });
 
   it("rejects when the peer dies mid-body", async () => {
     handler = (_req, res) => {
       res.writeHead(200, { "Content-Length": "100" });
-      res.write("{\"items\":");
+      res.write('{"items":');
       setTimeout(() => res.socket?.destroy(), 20);
     };
     await expect(getJson(url, credentials(), { deadlineMs: 2_000 })).rejects.toThrow();

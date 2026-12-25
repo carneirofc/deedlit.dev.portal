@@ -1,0 +1,354 @@
+.panel {
+  --tl-x: 0px;
+  --tl-y: 0px;
+  --tr-x: 0px;
+  --tr-y: 0px;
+  --br-x: 0px;
+  --br-y: 0px;
+  --bl-x: 0px;
+  --bl-y: 0px;
+  position: relative;
+  isolation: isolate;
+}
+
+.panel::before,
+.panel::after,
+.panel-art {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.panel::before {
+  background: var(--frame-ink);
+  clip-path: polygon(
+    var(--tl-x) var(--tl-y),
+    calc(100% - var(--tr-x)) var(--tr-y),
+    calc(100% - var(--br-x)) calc(100% - var(--br-y)),
+    var(--bl-x) calc(100% - var(--bl-y))
+  );
+}
+
+.panel::after,
+.panel-art {
+  background: var(--fill, var(--face));
+  clip-path: polygon(
+    calc(var(--tl-x) + var(--frame)) calc(var(--tl-y) + var(--frame)),
+    calc(100% - var(--tr-x) - var(--frame)) calc(var(--tr-y) + var(--frame)),
+    calc(100% - var(--br-x) - var(--frame)) calc(100% - var(--br-y) - var(--frame)),
+    calc(var(--bl-x) + var(--frame)) calc(100% - var(--bl-y) - var(--frame))
+  );
+  overflow: hidden;
+}
+
+.panel:has(> .panel-art)::after {
+  content: none;
+}
+
+.caption {
+  --fill: var(--caption);
+}
+
+html[data-theme="comic"] .caption {
+  --marker: var(--face);
+}
+
+.on-pink {
+  --fill: var(--pink);
+  --text: var(--on-accent);
+  --muted: var(--on-accent);
+  --line: var(--on-accent);
+  --cyan: var(--on-accent);
+  --raised: var(--on-accent);
+  --rule: var(--on-accent);
+  --focus: var(--on-accent);
+  --face: var(--pink);
+  --marker: transparent;
+  color: var(--text);
+}
+
+.button {
+  --accent: var(--cyan);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-height: 2.75rem;
+  padding: 0.4rem 1.25rem;
+  border: 2px solid var(--button-edge, var(--accent));
+  background: var(--accent);
+  color: var(--on-button, var(--on-accent));
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 3px 3px 0 var(--text);
+}
+
+.on-pink .button {
+  --on-button: var(--pink);
+  --button-edge: var(--accent);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.button-small {
+  min-height: 2.25rem;
+  padding: 0.2rem 0.9rem;
+  font-size: var(--text-xs);
+}
+
+.button:disabled {
+  cursor: progress;
+}
+
+@media (hover: hover) {
+  .button:not(:disabled):hover {
+    background: var(--face);
+    color: var(--accent);
+  }
+}
+
+.button:not(:disabled):active {
+  translate: 3px 3px;
+  box-shadow: none;
+}
+
+.button:not(:disabled):active::before {
+  content: "";
+  position: absolute;
+  inset: -7px 0 0 -7px;
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--muted);
+  font-size: 1.25rem;
+}
+
+.icon-button:hover {
+  color: var(--lavender);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 1.75rem;
+  color: var(--cyan);
+  font-weight: 700;
+  text-decoration: underline 2px color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 0.25em;
+  background: linear-gradient(var(--marker), var(--marker)) 0 100% / 0 42% no-repeat;
+}
+
+.link:hover,
+.link:focus-visible {
+  background-size: 100% 42%;
+  text-decoration-color: currentColor;
+}
+
+.picker {
+  display: flex;
+}
+
+.picker-option {
+  --frame: 2px;
+  --lean: 10px;
+  --frame-ink: var(--rule);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-width: 3.125rem;
+  height: 2.75rem;
+  padding-inline: 0.75rem;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  white-space: nowrap;
+  clip-path: polygon(var(--tl-x) 0, 100% 0, calc(100% - var(--br-x)) 100%, 0 100%);
+}
+
+.picker-option:not(:first-of-type) {
+  --tl-x: var(--lean);
+  margin-left: calc(4px - var(--lean));
+  padding-left: 1rem;
+}
+
+.picker-option:not(:last-of-type) {
+  --br-x: var(--lean);
+  padding-right: 1rem;
+}
+
+.picker-option svg {
+  font-size: 1.25rem;
+}
+
+.picker-option input {
+  position: absolute;
+  inset: 0;
+  appearance: none;
+  outline: none;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .picker-option:hover {
+    --fill: color-mix(in srgb, var(--rule) 22%, var(--face));
+  }
+}
+
+.picker-option:active {
+  --fill: color-mix(in srgb, var(--rule) 45%, var(--face));
+}
+
+.picker-option[aria-pressed="true"],
+html:not([data-theme="dark"], [data-theme="comic"]) .pick-light,
+html[data-theme="dark"] .pick-dark,
+html[data-theme="comic"] .pick-comic {
+  --solid: var(--chosen);
+  --fill:
+    radial-gradient(circle, var(--chosen-dot) 1.5px, transparent 1.9px) 0 100% / 5px 5px repeat-x,
+    radial-gradient(circle, var(--chosen-dot) 0.8px, transparent 1.2px) 2.5px calc(100% - 4px) / 5px
+    5px repeat-x,
+    var(--solid);
+  color: var(--on-accent);
+}
+
+.picker-option[aria-pressed="true"] {
+  --solid: var(--lavender);
+  --chosen-dot: var(--on-accent);
+}
+
+.picker-option[aria-pressed="true"][data-alarm="true"] {
+  --solid: var(--pink);
+}
+
+.picker:has(:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.picker :focus-visible {
+  outline: none;
+}
+
+.picker > button:focus-visible {
+  text-decoration: underline 3px;
+  text-underline-offset: 0.3em;
+}
+
+@media (width < 768px) {
+  .edition-label {
+    display: none;
+  }
+
+  .edition-option.edition-option {
+    width: 3.125rem;
+    padding: 0;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .picker-option {
+    --rule: var(--text);
+  }
+}
+
+@media (scripting: none) {
+  .edition-picker {
+    display: none;
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .button {
+    background:
+      linear-gradient(105deg, var(--face) 50%, var(--accent) 50%) 100% 0 / 250% 100% no-repeat;
+    transition:
+      color var(--quick) ease-out,
+      background-position 0.32s var(--settle),
+      translate 0.18s var(--settle),
+      box-shadow 0.18s var(--settle);
+  }
+
+  .button svg,
+  .icon-button svg {
+    transition:
+      rotate 0.3s var(--settle),
+      scale 0.3s var(--settle);
+  }
+
+  .button:not(:disabled):focus-visible {
+    translate: -2px -2px;
+    box-shadow: 5px 5px 0 var(--text);
+  }
+
+  .link {
+    transition:
+      background-size 0.3s var(--settle),
+      text-decoration-color var(--quick) ease-out;
+  }
+
+  .picker-option::after {
+    transition: background-color var(--quick) ease-out;
+  }
+
+  @media (hover: hover) {
+    .button:not(:disabled):hover {
+      background:
+        linear-gradient(105deg, var(--face) 50%, var(--accent) 50%) 0 0 / 250% 100% no-repeat;
+      translate: -2px -2px;
+      box-shadow: 5px 5px 0 var(--text);
+    }
+
+    .icon-button:hover svg,
+    .button:not(:disabled):hover svg {
+      rotate: -10deg;
+      scale: 1.2;
+    }
+  }
+
+  .button:not(:disabled):active {
+    translate: 3px 3px;
+    box-shadow: none;
+    transition: none;
+  }
+
+  .lands {
+    animation: land 0.55s var(--settle) backwards;
+    animation-delay: calc(var(--turn, 0) * 70ms);
+  }
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+  }
+}
+
+@media (forced-colors: active) {
+  .panel {
+    border: 2px solid CanvasText;
+  }
+
+  .panel::before,
+  .panel::after {
+    content: none;
+  }
+
+  .button,
+  .link {
+    background-image: none;
+  }
+
+  .picker-option:has(:checked),
+  .picker-option[aria-pressed="true"] {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}

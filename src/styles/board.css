@@ -1,76 +1,188 @@
-/* The services page: scene with caption, then the list. */
-
-.watch {
-  position: relative;
+.tier {
+  --s: 0px;
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: var(--gutter);
 }
 
-.watch-scene {
-  height: 9.5rem;
+.tier[data-mood="trouble"],
+.tier[data-mood="lost"] {
+  --frame-ink: var(--alarm-ink);
 }
 
-/* Little or nothing to list: the view takes the room instead of a blank page. */
-.watch-scene[data-size="few"] {
-  height: 13rem;
-}
-
-.watch-scene[data-size="none"] {
-  height: max(20rem, 100vh - 20rem);
-}
-
-.watch-caption {
-  position: relative;
-  margin-top: -1.75rem;
-}
-
-.skyline {
-  position: absolute;
-  inset: 1.25rem 1rem 1.25rem;
+.tier-caption {
+  grid-column: 1 / -1;
   display: flex;
-  justify-content: space-evenly;
-  isolation: isolate;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 1.25rem 1.25rem 1.5rem;
 }
 
-.skyline .tower {
-  max-width: 7rem;
+.tier-art,
+.tier-skyline {
+  height: 150px;
 }
 
-@media (width >= 48rem) {
-  .watch-scene {
-    height: 16rem;
+.tier-art {
+  --s: 18px;
+  --br-x: var(--s);
+}
+
+.tier-skyline {
+  --s: 18px;
+  --tl-x: var(--s);
+  margin-left: calc(-1 * var(--s));
+}
+
+.tier-wide {
+  grid-column: 1 / -1;
+  height: 260px;
+}
+
+@media (width >= 720px) {
+  .tier {
+    grid-template-columns: 1fr 1.3fr;
   }
 
-  .watch-scene[data-size="few"] {
-    height: 22rem;
+  .tier-caption {
+    padding: 1.5rem 2rem 1.75rem;
   }
 
-  .watch-scene[data-size="none"] {
-    height: max(24rem, 100vh - 9rem);
+  .tier-art,
+  .tier-skyline {
+    --s: 40px;
+    height: 240px;
   }
 
-  .watch-caption {
-    position: absolute;
-    inset-inline: 0;
-    bottom: 0.75rem;
-    margin-top: 0;
-    pointer-events: none;
-  }
-
-  .watch-caption > * {
-    pointer-events: auto;
-  }
-
-  .skyline {
-    inset: 2.25rem 3% 1.5rem 42%;
+  .tier-wide {
+    height: 360px;
   }
 }
 
-/* Discovery is failing: whatever is drawn is old, so it sits behind fog. */
-.scene[data-mood="lost"] .skyline {
+@media (width >= 1200px) {
+  .tier {
+    --s: 56px;
+    grid-template-columns: 1.15fr 0.95fr 1.4fr;
+    min-height: 296px;
+  }
+
+  .tier-caption {
+    --br-x: var(--s);
+    grid-column: auto;
+    padding: 1.5rem calc(var(--s) + 1rem) 1.75rem 2rem;
+  }
+
+  .tier-art {
+    --s: 56px;
+    --tl-x: var(--s);
+    height: auto;
+    margin-left: calc(-1 * var(--s));
+  }
+
+  .tier-skyline {
+    --s: 56px;
+    height: auto;
+  }
+
+  .tier-wide {
+    --tl-x: var(--s);
+    grid-column: 2 / -1;
+    height: min(420px, 100svh - 12rem);
+    margin-left: calc(-1 * var(--s));
+  }
+}
+
+.tier[data-mood="lost"] .skyline {
   opacity: 0.35;
 }
 
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  margin-top: 0.75rem;
+  background: var(--page);
+}
+
+.toolbar > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.5rem;
+  padding-block: 0.6rem;
+}
+
+.key {
+  padding: 0 0.375rem;
+  border: 1px solid currentColor;
+  font-family: var(--font-plex);
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+}
+
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.search > svg {
+  position: absolute;
+  left: 0.85rem;
+  font-size: 1.1rem;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.search input {
+  width: 100%;
+  height: 2.75rem;
+  padding-inline: 2.5rem;
+  border: 2px solid var(--rule);
+  background: var(--face);
+  font-size: 1rem;
+}
+
+.search input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.search input:focus {
+  outline: 3px solid var(--focus);
+  outline-offset: 0;
+}
+
+.search .key {
+  position: absolute;
+  right: 0.75rem;
+  pointer-events: none;
+}
+
+@media (width >= 720px) {
+  .search {
+    width: 22rem;
+  }
+}
+
+@media (width < 720px) {
+  .health-filter {
+    width: 100%;
+  }
+
+  .health-filter .picker-option {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-inline: 0.35rem;
+    font-size: var(--text-2xs);
+  }
+}
+
 .service-columns {
-  columns: 20rem var(--max-columns, 4);
+  columns: 21rem var(--max-columns, 4);
   column-gap: 2.5rem;
 }
 
@@ -79,56 +191,55 @@
 }
 
 .section-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
   margin-bottom: 0.25rem;
-  border-bottom: 2px solid var(--rule-strong);
-  padding-bottom: 0.25rem;
-  font-family: var(--font-display);
-  font-size: 1.125rem;
-  font-weight: 700;
+  padding-bottom: 0.35rem;
+  border-bottom: var(--frame) solid var(--rule);
   break-after: avoid;
 }
 
-/* --- One service --------------------------------------------------------- */
+.section-title span {
+  font-family: var(--font-plex);
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
 
 .service-row {
-  --cut: 0.75rem;
+  position: relative;
   display: flex;
   gap: 0.875rem;
-  margin-inline: -0.75rem;
-  padding: 0.5rem 0.75rem;
+  padding: 0.7rem 0.5rem;
   break-inside: avoid;
 }
 
 .service-row + .service-row {
-  margin-top: 1px;
+  border-top: 1px solid var(--line);
 }
 
 .service-row:hover,
 .service-row[data-target="true"] {
-  --fill: var(--raised);
-}
-
-/* Where the keyboard is. The whole row turns over, so it is found at a glance
-   and needs no outline the slanted edge would cut. */
-.service-row:has([data-row-link]:focus-visible) {
-  @apply on-lavender;
+  background: var(--raised);
 }
 
 .service-plate {
-  --cut: 0.375rem;
-  --fill: var(--stone);
   display: grid;
   place-items: center;
   flex: none;
-  width: 2.5rem;
-  height: 2.25rem;
-  margin-top: 0.125rem;
+  width: 2.75rem;
+  height: 2.5rem;
+  margin-top: 0.15rem;
+  background: var(--stone);
   color: var(--lit);
+  font-size: 1.2rem;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
 }
 
 .service-row[data-state="unknown"] .service-plate {
-  --fill: radial-gradient(var(--fog) 0.8px, transparent 1px) 0 0 / 4px 4px;
-  color: var(--ink);
+  background:
+    radial-gradient(circle, var(--fog) 0.9px, transparent 1.2px) 0 0 / 4px 4px var(--mist);
+  color: var(--text);
 }
 
 .service-title {
@@ -137,13 +248,21 @@
   gap: 0.75rem;
 }
 
+.service-title h3 {
+  min-width: 0;
+  font-size: var(--text-base);
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
 .service-description {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   font-size: var(--text-xs);
-  color: var(--ink-soft);
+  color: var(--muted);
 }
 
 .service-columns[data-crowded="true"] .service-description {
@@ -151,72 +270,104 @@
 }
 
 .service-health {
-  margin-left: auto;
   flex: none;
-  font-family: var(--font-mono);
+  margin-left: auto;
+  font-family: var(--font-plex);
   font-size: var(--text-2xs);
-  color: var(--ink-soft);
+  color: var(--muted);
 }
 
 .service-row[data-state="up"] .service-health {
   color: var(--cyan);
 }
 
-/* --- Down services come first and are solid -------------------------------- */
-
 .trouble .section-title {
-  color: var(--pink);
   border-color: var(--pink);
+  color: var(--pink);
   margin-bottom: 0.75rem;
+}
+
+.trouble .section-title span {
+  color: inherit;
 }
 
 .trouble-tiles {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-  gap: 0.5rem;
+  gap: var(--gutter);
 }
 
 .trouble-tiles .service-row {
-  @apply on-pink;
-  margin: 0;
-  padding-inline: 1.25rem 1.5rem;
+  --frame-ink: var(--ink);
+  --br-x: 28px;
+  padding: 1rem 2.75rem 1.1rem 1.25rem;
+  border: 0;
+  background: none;
 }
 
-.service-row[data-state="down"] .service-plate {
-  --fill: var(--pink);
+.service-row:has([data-row-link]:focus-visible) {
+  --muted: var(--on-accent);
+  --cyan: var(--on-accent);
+  --focus: var(--on-accent);
+  background: var(--lavender);
   color: var(--on-accent);
 }
 
-.trouble-tiles .service-row[data-state="down"] .service-plate {
-  --fill: var(--on-accent);
-  color: var(--pink);
+.trouble-tiles .service-row:has([data-row-link]:focus-visible) {
+  --fill: var(--lavender);
+  background: none;
 }
 
-/* An error can be longer than a phone is wide: it drops under the name. */
+.service-row[data-state="down"] .service-plate {
+  background: var(--pink);
+  color: var(--on-accent);
+}
+
+.trouble-tiles .service-plate.service-plate {
+  background: var(--on-accent);
+  color: var(--fill);
+}
+
 .trouble .service-title {
   flex-wrap: wrap;
   row-gap: 0;
 }
 
-/* Next to the name, not across the tile from it: they are one sentence. */
 .service-row[data-state="down"] .service-health {
   margin-left: 0;
   font-size: var(--text-xs);
-  font-weight: 600;
   color: var(--pink);
 }
 
-.trouble-tiles .service-row[data-state="down"] .service-health,
+.trouble-tiles .service-row .service-health,
 .service-row[data-state="down"]:has([data-row-link]:focus-visible) .service-health {
   color: var(--on-accent);
 }
 
-/* --- Keys ------------------------------------------------------------------ */
+.copy-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  color: var(--muted);
+}
 
-.key {
-  border: 1px solid currentColor;
-  padding: 0 0.375rem;
-  font-family: var(--font-mono);
+.copy-button:hover {
+  background: var(--text);
+  color: var(--face);
+}
+
+.copy-result {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  z-index: 20;
+  padding: 0.2rem 0.6rem;
+  background: var(--text);
+  color: var(--face);
   font-size: var(--text-2xs);
-  line-height: 1.25rem;
+  font-weight: 700;
+  white-space: nowrap;
 }

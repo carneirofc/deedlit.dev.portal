@@ -1,52 +1,41 @@
-import type { Session } from "next-auth";
 import Link from "next/link";
-import { FiLoader, FiLogOut } from "react-icons/fi";
+import type { Session } from "next-auth";
+import { LuLoader, LuLogOut } from "react-icons/lu";
 import { signOutAction } from "@/app/actions";
 import { buttonClass } from "@/components/button-class";
+import { EditionPicker } from "@/components/layout/EditionPicker";
 import { NavLinks } from "@/components/layout/NavLinks";
-import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { PendingSubmitButton } from "@/components/PendingSubmitButton";
-import { Wordmark } from "@/components/Wordmark";
 
 const SOURCE_URL = "https://github.com/carneirofc/deedlit.dev.portal";
 
-/**
- * The frame around every signed-in page. Rendered only from the `(portal)`
- * layout, after its session check, so it can assume a user. Pages set their own
- * width (`page-width`), because the services scene runs edge to edge.
- */
 export function AppShell({ user, children }: { user: Session["user"]; children: React.ReactNode }) {
   const handle = user?.username ? `@${user.username}` : (user?.name ?? "signed in");
 
   return (
     <div className="flex min-h-screen flex-col">
-      <a
-        href="#content"
-        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-lavender focus:px-4 focus:py-2 focus:text-on-accent"
-      >
+      <a href="#content" className="skip-link">
         Skip to content
       </a>
 
-      <header className="page-width flex h-14 items-center gap-2 sm:gap-6">
+      <header className="site-header page">
         <Link href="/" aria-label="deedlit.dev, services">
-          <Wordmark className="max-sm:[&>span]:sr-only" />
+          <span className="wordmark">deedlit.dev</span>
         </Link>
         <NavLinks />
-        <div className="ml-auto flex items-center gap-1">
-          <span className="mr-2 hidden max-w-48 truncate text-xs text-ink-soft md:block">
-            {handle}
-          </span>
-          <ThemeToggle />
+        <div className="site-tools">
+          <span className="hidden max-w-48 truncate text-xs text-muted md:block">{handle}</span>
           <form action={signOutAction}>
             <PendingSubmitButton
               title="Sign out"
               aria-label="Sign out"
               className={buttonClass("icon")}
-              pendingChildren={<FiLoader className="size-4 motion-safe:animate-spin" aria-hidden />}
+              pendingChildren={<LuLoader className="motion-safe:animate-spin" aria-hidden />}
             >
-              <FiLogOut className="size-4" aria-hidden />
+              <LuLogOut aria-hidden />
             </PendingSubmitButton>
           </form>
+          <EditionPicker />
         </div>
       </header>
 
@@ -54,9 +43,9 @@ export function AppShell({ user, children }: { user: Session["user"]; children: 
         {children}
       </div>
 
-      <footer className="page-width flex flex-wrap items-center gap-x-6 gap-y-1 py-6 text-2xs text-ink-soft">
+      <footer className="page flex flex-wrap items-center gap-x-6 gap-y-1 pt-10 pb-6 text-xs text-muted">
         <span>deedlit.dev service portal</span>
-        <a href={SOURCE_URL} target="_blank" rel="noreferrer" className="underline hover:text-ink">
+        <a href={SOURCE_URL} target="_blank" rel="noreferrer" className="link">
           Source
         </a>
       </footer>

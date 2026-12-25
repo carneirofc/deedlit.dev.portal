@@ -1,18 +1,5 @@
 import type { LocalServiceApp } from "@/features/services/types";
 
-/**
- * Development fallback for the service list.
- *
- * In the cluster the portal discovers these from Kubernetes Ingress objects
- * (see `../server/discover.ts`). This copy exists so `pnpm dev` renders
- * something realistic on a laptop, where there is no ServiceAccount token.
- *
- * Every service here is invented, on reserved example hosts: this repository is
- * public, so real addresses must not be listed. Between them they use each icon
- * and category, extra links, a long name and a missing description. There are
- * no `probeUrl`s, so every one shows as not probed rather than a misleading
- * "down".
- */
 export const localServiceApps: LocalServiceApp[] = [
   {
     id: "database-console",
@@ -22,7 +9,7 @@ export const localServiceApps: LocalServiceApp[] = [
     description: "Browse tables and run queries.",
     category: "ops",
     icon: "database",
-    order: 10
+    order: 10,
   },
   {
     id: "metrics",
@@ -32,7 +19,7 @@ export const localServiceApps: LocalServiceApp[] = [
     description: "Dashboards and alert history for every node.",
     category: "ops",
     icon: "metrics",
-    order: 11
+    order: 11,
   },
   {
     id: "image-registry",
@@ -42,7 +29,7 @@ export const localServiceApps: LocalServiceApp[] = [
     description: "Container images built at home.",
     category: "ops",
     icon: "registry",
-    order: 12
+    order: 12,
   },
   {
     id: "file-browser",
@@ -52,7 +39,7 @@ export const localServiceApps: LocalServiceApp[] = [
     description: "Shared folders, in the browser.",
     category: "storage",
     icon: "files",
-    order: 20
+    order: 20,
   },
   {
     id: "object-store",
@@ -62,7 +49,7 @@ export const localServiceApps: LocalServiceApp[] = [
     description: "Bucket storage behind the photo archive and the backups.",
     category: "storage",
     icon: "storage",
-    order: 21
+    order: 21,
   },
   {
     id: "identity",
@@ -73,14 +60,14 @@ export const localServiceApps: LocalServiceApp[] = [
       { label: "OIDC issuer", url: "https://id.example.com/realms/home" },
       {
         label: "OIDC discovery",
-        url: "https://id.example.com/realms/home/.well-known/openid-configuration"
+        url: "https://id.example.com/realms/home/.well-known/openid-configuration",
       },
-      { label: "Admin console", url: "https://id-admin.example.internal/admin/" }
+      { label: "Admin console", url: "https://id-admin.example.internal/admin/" },
     ],
     description: "One account for everything else on this page.",
     category: "auth",
     icon: "idp",
-    order: 30
+    order: 30,
   },
   {
     id: "reading-room",
@@ -90,7 +77,7 @@ export const localServiceApps: LocalServiceApp[] = [
     description: "Ebooks and audiobooks, with progress kept across devices.",
     category: "media",
     icon: "books",
-    order: 40
+    order: 40,
   },
   {
     id: "photo-archive",
@@ -100,7 +87,7 @@ export const localServiceApps: LocalServiceApp[] = [
     description: "Twenty years of pictures, searchable.",
     category: "archive",
     icon: "gallery",
-    order: 50
+    order: 50,
   },
   {
     id: "series-index",
@@ -110,7 +97,7 @@ export const localServiceApps: LocalServiceApp[] = [
     description: "What has been watched, and what comes next.",
     category: "archive",
     icon: "searnime",
-    order: 51
+    order: 51,
   },
   {
     id: "prompt-desk",
@@ -120,7 +107,7 @@ export const localServiceApps: LocalServiceApp[] = [
     description: "Chat with the models running on the spare machine.",
     category: "workflow",
     icon: "prompt",
-    order: 60
+    order: 60,
   },
   {
     id: "node-canvas",
@@ -130,7 +117,7 @@ export const localServiceApps: LocalServiceApp[] = [
     description: "Build and queue image pipelines.",
     category: "workflow",
     icon: "comfyui",
-    order: 61
+    order: 61,
   },
   {
     id: "greenhouse",
@@ -140,6 +127,6 @@ export const localServiceApps: LocalServiceApp[] = [
     description: "",
     category: "other",
     icon: "generic",
-    order: 70
-  }
+    order: 70,
+  },
 ];

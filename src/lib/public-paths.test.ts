@@ -8,7 +8,7 @@ describe("isPublicPath", () => {
     "/robots.txt",
     "/api/auth/providers",
     "/api/auth/callback/github",
-    "/api/auth/session"
+    "/api/auth/session",
   ])("admits %s", (path) => {
     expect(isPublicPath(path)).toBe(true);
   });
@@ -25,7 +25,7 @@ describe("isPublicPath", () => {
     "/login/x",
     "/loginx",
     "/manifest.webmanifest",
-    "/sitemap.xml"
+    "/sitemap.xml",
   ])("requires a session for %s", (path) => {
     expect(isPublicPath(path)).toBe(false);
   });

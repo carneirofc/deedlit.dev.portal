@@ -6,7 +6,7 @@ const RULES = [
   "AUTH_ALLOWED_OIDC_EMAILS",
   "AUTH_ALLOWED_OIDC_DOMAINS",
   "AUTH_ALLOWED_OIDC_GROUPS",
-  "AUTH_OIDC_GROUPS_CLAIM"
+  "AUTH_OIDC_GROUPS_CLAIM",
 ];
 
 beforeEach(() => {
@@ -32,7 +32,7 @@ describe("authorizeOidc", () => {
   it.each([
     ["missing", undefined],
     ["false", false],
-    ['"false"', "false"]
+    ['"false"', "false"],
   ])("never matches email or domain rules when email_verified is %s", (_label, verified) => {
     vi.stubEnv("AUTH_ALLOWED_OIDC_EMAILS", "a@x.dev");
     vi.stubEnv("AUTH_ALLOWED_OIDC_DOMAINS", "x.dev");
@@ -54,7 +54,7 @@ describe("authorizeOidc", () => {
   it.each([
     ["an array", ["Ops", "admins"]],
     ["a space-delimited string", "ops admins"],
-    ["a comma-delimited string", "ops,admins"]
+    ["a comma-delimited string", "ops,admins"],
   ])("reads groups from %s", (_label, groups) => {
     vi.stubEnv("AUTH_ALLOWED_OIDC_GROUPS", "admins");
     expect(authorizeOidc({ sub: "u1", groups })).toBe(true);
@@ -82,9 +82,8 @@ describe("isUsableIssuer", () => {
     ["http://127.0.0.1:8080", true],
     ["http://[::1]:8080", true],
     ["http://idp.example", false],
-    // Only the exact loopback names are admitted; the rest of 127/8 is refused.
     ["http://127.0.0.2", false],
-    ["not a url", false]
+    ["not a url", false],
   ])("%s → %s", (issuer, usable) => {
     expect(isUsableIssuer(issuer)).toBe(usable);
   });

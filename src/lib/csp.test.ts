@@ -17,7 +17,7 @@ describe("buildContentSecurityPolicy", () => {
 
   it("adds unsafe-eval only in dev", () => {
     expect(directive(buildContentSecurityPolicy("abc", { isDev: true }), "script-src")).toContain(
-      "'unsafe-eval'"
+      "'unsafe-eval'",
     );
   });
 

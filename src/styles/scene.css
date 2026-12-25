@@ -1,36 +1,93 @@
-/* The view from the gatehouse: sky, ridge, towers, and the wall in front. */
-
-.scene {
-  position: relative;
+.plate {
+  position: absolute;
+  inset: 0;
   overflow: hidden;
-  isolation: isolate;
   background: var(--sky);
 }
 
-/* The wall in front. Painted in the page's own ground colour, so the scene has
-   no frame: the page simply starts where the wall does. */
-.rampart {
-  --merlon: 0.75rem;
+.plate img {
+  display: none;
   position: absolute;
-  inset-inline: -2%;
-  bottom: -1.5rem;
-  height: 3.25rem;
-  background: var(--ground);
-  transform: skewY(-0.7deg);
-  mask:
-    linear-gradient(#000 0 0) bottom / 100% calc(100% - var(--merlon)) no-repeat,
-    repeating-linear-gradient(90deg, #000 0 1.5rem, transparent 1.5rem 2.5rem) top / 100% var(--merlon)
-      no-repeat;
-  pointer-events: none;
+  top: round(calc((100% - var(--high)) * var(--from-top, 0)), 1px);
+  left: round(calc((100% - var(--wide)) * var(--from-left, 0.5)), 1px);
+  width: var(--wide);
+  max-width: none;
+  height: var(--high);
 }
 
-/* --- Towers ------------------------------------------------------------- */
+html:not([data-theme="dark"], [data-theme="comic"]) .plate .edition-light,
+html[data-theme="dark"] .plate .edition-dark,
+html[data-theme="comic"] .plate .edition-comic {
+  display: block;
+}
+
+.plate[data-scene="gate"] {
+  --wide: 1440px;
+  --high: 720px;
+  --from-left: 0.74;
+}
+
+.plate[data-scene="watch"] {
+  --wide: 720px;
+  --high: 320px;
+  --from-left: 0.83;
+}
+
+.plate[data-scene="vigil"] {
+  --wide: 1440px;
+  --high: 360px;
+  --from-left: 0.16;
+}
+
+.plate[data-scene="road"] {
+  --wide: 1440px;
+  --high: 420px;
+  --from-left: 0.68;
+}
+
+.plate[data-scene="vault"] {
+  --wide: 1440px;
+  --high: 420px;
+  --from-left: 0.22;
+}
+
+.plate[data-scene="ruin"] {
+  --wide: 1440px;
+  --high: 420px;
+  --from-left: 0.5;
+  --from-top: 0.4;
+}
+
+.sky {
+  position: absolute;
+  inset: 0;
+  background: var(--sky);
+}
+
+.sky::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle, var(--sky-dot) 1.7px, transparent 2px) 0 0 / 6px 6px,
+    radial-gradient(circle, var(--sky-dot) 1.7px, transparent 2px) 3px 3px / 6px 6px;
+  mask: linear-gradient(200deg, black, transparent 58%);
+}
+
+.skyline {
+  position: absolute;
+  inset: 2.75rem 1.5rem 0 calc(var(--tl-x) + 0.75rem);
+  display: flex;
+  justify-content: space-evenly;
+  isolation: isolate;
+}
 
 .tower {
   position: relative;
   display: block;
   flex: 1 1 0;
   min-width: 0;
+  max-width: 6rem;
   height: 100%;
 }
 
@@ -75,7 +132,6 @@
   fill: var(--pink);
 }
 
-/* The flare over a fallen tower: found from across the room. */
 .tower-flare {
   position: absolute;
   bottom: 0;
@@ -89,7 +145,6 @@
   opacity: 0.5;
 }
 
-/* Filtered out by the search box: still there, but it steps back. */
 .tower[data-dimmed="true"] {
   opacity: 0.22;
 }
@@ -106,40 +161,21 @@
 .tower-name {
   position: absolute;
   bottom: calc(var(--tower-height) + 0.25rem);
-  left: 50%;
-  translate: -50% 0;
+  left: 0;
+  padding: 0.05rem 0.6rem;
+  background: var(--lavender);
+  color: var(--on-accent);
+  font-size: var(--text-2xs);
+  font-weight: 700;
   white-space: nowrap;
   pointer-events: none;
 }
 
 .tower[data-side="end"] .tower-name {
-  left: auto;
   right: 0;
-  translate: none;
+  left: auto;
 }
 
-/* --- The login gate ------------------------------------------------------ */
-
-.gate-stone {
-  fill: var(--stone);
-}
-
-.gate-bars {
-  stroke: var(--gate-bar, var(--ink-soft));
-}
-
-.gate-page[data-refused="true"] {
-  --gate-bar: var(--pink);
-}
-
-/* Signing in raises the portcullis: progress, shown by the thing you wait for. */
-.gate-page:has(button[aria-busy="true"]) .gate-bars {
-  transform: translateY(-78%);
-}
-
-/* --- Motion --------------------------------------------------------------- */
-
-/* One sweep of the lamp per second while a re-probe runs. */
 .lamp {
   position: absolute;
   inset-block: 0;
@@ -151,34 +187,21 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .tower-flare {
-    animation: flare 1.6s ease-in-out infinite alternate;
-  }
-
   .tower {
     transition: opacity 160ms ease-out;
-  }
-
-  .gate-bars {
-    transition: transform 900ms cubic-bezier(0.3, 0, 0.2, 1);
   }
 
   .tower svg {
     animation: raise 320ms cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
   }
 
-  .scene[aria-busy="true"] .lamp,
-  .watch:has(button[aria-busy="true"]) .lamp {
-    animation: sweep 1.3s linear infinite;
+  .tower-flare {
+    animation: flare 1.6s ease-in-out infinite alternate;
   }
-}
 
-/* Unlayered, so it also beats Tailwind's transition utilities. */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition: none;
+  .tier[aria-busy="true"] .lamp,
+  .tier:has(button[aria-busy="true"]) .lamp {
+    animation: sweep 1.3s linear infinite;
   }
 }
 
@@ -186,6 +209,7 @@
   from {
     opacity: 0.3;
   }
+
   to {
     opacity: 0.6;
   }
@@ -201,10 +225,11 @@
 @keyframes sweep {
   from {
     transform: translateX(-100%) skewX(-14deg);
-    opacity: 0.28;
+    opacity: 0.4;
   }
+
   to {
     transform: translateX(400%) skewX(-14deg);
-    opacity: 0.28;
+    opacity: 0.4;
   }
 }

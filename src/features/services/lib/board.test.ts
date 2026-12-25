@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  bestMatch,
-  boardOrder,
-  describeBoard,
-  splitBoard
-} from "@/features/services/lib/board";
+import { bestMatch, boardOrder, describeBoard, splitBoard } from "@/features/services/lib/board";
 import { summarize } from "@/features/services/lib/summary";
 import type { HealthState, LocalServiceApp, ServiceHealthMap } from "@/features/services/types";
 
@@ -20,13 +15,13 @@ function app(id: string, overrides: Partial<LocalServiceApp> = {}): LocalService
     category: "ops",
     icon: "generic",
     order: 0,
-    ...overrides
+    ...overrides,
   };
 }
 
 function healthOf(states: Record<string, HealthState>): ServiceHealthMap {
   return Object.fromEntries(
-    Object.entries(states).map(([id, state]) => [id, { state, responseTime: 12, checkedAt: at }])
+    Object.entries(states).map(([id, state]) => [id, { state, responseTime: 12, checkedAt: at }]),
   );
 }
 
@@ -42,11 +37,14 @@ describe("splitBoard", () => {
     app("keep", { category: "ops" }),
     app("books", { category: "media" }),
     app("vault", { category: "auth" }),
-    app("lamp", { category: "other" })
+    app("lamp", { category: "other" }),
   ];
 
   it("puts down services before every category, whatever their own is", () => {
-    const board = splitBoard(apps, healthOf({ keep: "up", books: "up", vault: "down", lamp: "down" }));
+    const board = splitBoard(
+      apps,
+      healthOf({ keep: "up", books: "up", vault: "down", lamp: "down" }),
+    );
     expect(board.down.map((a) => a.id)).toEqual(["vault", "lamp"]);
     expect(boardOrder(board).map((a) => a.id)).toEqual(["vault", "lamp", "keep", "books"]);
   });
@@ -66,7 +64,7 @@ describe("bestMatch", () => {
   const ordered = [
     app("photos", { name: "Photographs", description: "graphs of nothing" }),
     app("board", { name: "Status Graphs" }),
-    app("graf", { name: "Grafana" })
+    app("graf", { name: "Grafana" }),
   ];
 
   it("prefers the start of the name, then the start of a word", () => {
@@ -89,14 +87,14 @@ describe("describeBoard", () => {
     expect(headline(["up", "up", "up"])).toEqual({
       mood: "calm",
       title: "All 3 answering",
-      detail: "Median reply 12 ms."
+      detail: "Median reply 12 ms.",
     });
   });
 
   it("does not claim more than was probed", () => {
     expect(headline(["up", "unknown"])).toMatchObject({
       title: "1 answering",
-      detail: "Median reply 12 ms. 1 not probed."
+      detail: "Median reply 12 ms. 1 not probed.",
     });
     expect(headline(["unknown", "unknown"])).toMatchObject({ mood: "calm", title: "2 services" });
   });
@@ -104,7 +102,7 @@ describe("describeBoard", () => {
   it("names what is down, up to a point", () => {
     expect(headline(["up", "down"])).toEqual({ mood: "trouble", title: "1 down", detail: "s1" });
     expect(headline(["up", "down", "down", "down", "down", "down"]).detail).toBe(
-      "s1, s2, s3 and 2 more"
+      "s1, s2, s3 and 2 more",
     );
   });
 

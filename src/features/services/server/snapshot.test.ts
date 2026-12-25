@@ -15,10 +15,9 @@ const app: LocalServiceApp = {
   description: "",
   category: "other",
   icon: "generic",
-  order: 0
+  order: 0,
 };
 
-// The snapshot keeps its cache in module state; each test gets a fresh one.
 async function load() {
   vi.resetModules();
   return await import("./snapshot");
@@ -56,7 +55,6 @@ describe("getPortalSnapshot", () => {
     expect(snapshot.degraded).toMatchObject({ reason: "unreachable", servingLastGood: false });
     expect(snapshot.apps).toEqual([]);
 
-    // Past the failure TTL, a new reader triggers a new collection.
     discoverServices.mockResolvedValue({ ok: true, apps: [app], source: "cluster" });
     await vi.advanceTimersByTimeAsync(5_000);
     expect((await getPortalSnapshot()).apps).toEqual([app]);
