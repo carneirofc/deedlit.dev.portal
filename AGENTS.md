@@ -8,7 +8,7 @@
 
 ## Checks
 
-- `pnpm lint`, `pnpm exec tsc --noEmit`, `pnpm test` (needs `openssl`), `pnpm build`.
+- `pnpm lint`, `pnpm typecheck`, `pnpm test` (needs `openssl`), `pnpm build`.
 - Style, formatting, the comment ban and the look are enforced by `biome.jsonc`, `scripts/check-comments.mjs`, `src/styles/tokens.test.ts` and `src/repository.test.ts`. A new rule that can be checked goes there, not here.
 - A fix to a security rule or the dashboard logic ships with a test that fails without it.
 - There are no browser tests. Check UI changes against a production build (`node .next/standalone/server.js` with `AUTH_SECRET`, `AUTH_URL=http://127.0.0.1:3001` and a provider); health there is always "not probed", so use `pnpm dev:local` for the other states.

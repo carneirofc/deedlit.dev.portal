@@ -34,7 +34,7 @@ and run `pnpm dev`.
 
 ```bash
 pnpm lint
-pnpm exec tsc --noEmit
+pnpm typecheck
 pnpm test
 pnpm build
 docker build -t portal .
