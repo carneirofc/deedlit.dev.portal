@@ -77,7 +77,7 @@ page falls back to the invented list in
 
 ```bash
 pnpm test            # vitest: auth, redirects, public paths, discovery, CSP, …
-pnpm lint            # biome
+pnpm lint            # biome, then the comment check
 pnpm exec tsc --noEmit
 ```
 
@@ -109,4 +109,4 @@ pnpm build
 docker build -t portal .
 ```
 
-See `AGENTS.md` for architecture, auth, security and deployment details.
+See `AGENTS.md` for the auth, security and deployment rules.

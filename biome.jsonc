@@ -55,7 +55,25 @@
         "useExhaustiveDependencies": "warn"
       },
       "style": {
-        "noNonNullAssertion": "warn"
+        "noNonNullAssertion": "warn",
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "paths": {
+              "@carneirofc/ui": {
+                "allowImportNames": ["cn"],
+                "message": "The portal has its own look. Only the `cn` helper is used from this package."
+              },
+              "@carneirofc/ui/styles.css": "It paints its own page and its fonts break the CSP."
+            },
+            "patterns": [
+              {
+                "group": ["**/dev/**"],
+                "message": "dev/ is local-only and reaches the app through the Turbopack alias alone."
+              }
+            ]
+          }
+        }
       },
       "suspicious": {
         "noArrayIndexKey": "warn"
