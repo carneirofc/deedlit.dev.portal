@@ -1,9 +1,3 @@
-// `pnpm dev:local`: the portal in dev mode with a throwaway identity provider
-// and made-up services, so it can be explored without GitHub or the cluster.
-//
-// The app's own sign-in is not bypassed. This starts a real, tiny OpenID Connect
-// issuer on loopback and points the portal's generic OIDC provider at it, with a
-// secret and signing key that exist only while this process runs.
 import { spawn } from "node:child_process";
 import { createHash, generateKeyPairSync, randomBytes, sign } from "node:crypto";
 import { createServer } from "node:http";
@@ -20,10 +14,9 @@ const COOKIE = "portal-demo";
 
 const PEOPLE = {
   keeper: { name: "Local Keeper", note: "on the allow-list, gets in" },
-  stranger: { name: "Local Stranger", note: "signs in fine, then the portal refuses them" }
+  stranger: { name: "Local Stranger", note: "signs in fine, then the portal refuses them" },
 };
 
-/** The keys match the cases in `dev/demo-snapshot.ts`. */
 const DEFAULT_STATE = "down";
 const STATES = {
   down: "9 services, one down, one not probed",
@@ -36,14 +29,9 @@ const STATES = {
   stale: "Discovery failing, last good list shown",
   lost: "Discovery failing, nothing to show",
   slow: "Slow: 6 seconds of the loading page, then all up",
-  crash: "Crash: the error page"
+  crash: "Crash: the error page",
 };
 
-/**
- * Everything the app and Auth.js read to decide who gets in, blank. Next fills
- * only variables that are absent, so a blank one is out of reach of `.env.local`,
- * even when that file is edited while the server runs.
- */
 const BLANK = Object.fromEntries(
   [
     "AUTH_SECRET_1",
@@ -63,13 +51,13 @@ const BLANK = Object.fromEntries(
     "AUTH_ALLOWED_OIDC_EMAILS",
     "AUTH_ALLOWED_OIDC_DOMAINS",
     "AUTH_ALLOWED_OIDC_GROUPS",
-    "PORTAL_ALLOW_PUBLIC_EDGE"
-  ].map((name) => [name, ""])
+    "PORTAL_ALLOW_PUBLIC_EDGE",
+    "PORTAL_ALLOWED_HOST_SUFFIXES",
+  ].map((name) => [name, ""]),
 );
 
 const { publicKey, privateKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
 const JWK = { ...publicKey.export({ format: "jwk" }), kid: "local", alg: "RS256", use: "sig" };
-/** One-time authorization codes. */
 const codes = new Map();
 
 const b64 = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
@@ -85,7 +73,7 @@ function idToken({ sub, nonce }) {
     exp: now + 300,
     name: PEOPLE[sub].name,
     preferred_username: sub,
-    ...(nonce ? { nonce } : {})
+    ...(nonce ? { nonce } : {}),
   };
   const body = `${b64({ alg: "RS256", kid: "local", typ: "JWT" })}.${b64(claims)}`;
   return `${body}.${sign("RSA-SHA256", Buffer.from(body), privateKey).toString("base64url")}`;
@@ -96,7 +84,7 @@ function send(res, status, body, headers = {}) {
   res.writeHead(status, {
     "Content-Type": html ? "text/html; charset=utf-8" : "application/json",
     "Cache-Control": "no-store",
-    ...headers
+    ...headers,
   });
   res.end(html ? body : JSON.stringify(body));
 }
@@ -137,7 +125,7 @@ async function token(req, res) {
     access_token: randomBytes(16).toString("hex"),
     token_type: "Bearer",
     expires_in: 300,
-    id_token: idToken(grant)
+    id_token: idToken(grant),
   });
 }
 
@@ -156,13 +144,12 @@ async function handle(req, res) {
         issuer: ISSUER,
         authorization_endpoint: `${ISSUER}/authorize`,
         token_endpoint: `${ISSUER}/token`,
-        // Auth.js refuses an issuer without one, but reads the ID token instead.
         userinfo_endpoint: `${ISSUER}/userinfo`,
         jwks_uri: `${ISSUER}/jwks`,
         response_types_supported: ["code"],
         subject_types_supported: ["public"],
         id_token_signing_alg_values_supported: ["RS256"],
-        code_challenge_methods_supported: ["S256"]
+        code_challenge_methods_supported: ["S256"],
       });
 
     case "/jwks":
@@ -188,7 +175,7 @@ async function handle(req, res) {
       codes.set(code, {
         sub,
         nonce: query.get("nonce"),
-        challenge: query.get("code_challenge")
+        challenge: query.get("code_challenge"),
       });
       const back = new URL(CALLBACK);
       back.searchParams.set("code", code);
@@ -196,20 +183,19 @@ async function handle(req, res) {
       return send(res, 302, "", { Location: back.href });
     }
 
-    // Cookies ignore the port, so one set here reaches the portal too.
     case "/state": {
       const state = query.get("s");
       if (!Object.hasOwn(STATES, state ?? "")) return send(res, 404, page("No such state", ""));
       return send(res, 302, "", {
         Location: `${PORTAL}/`,
-        "Set-Cookie": `${COOKIE}=${state}; Path=/; SameSite=Lax`
+        "Set-Cookie": `${COOKIE}=${state}; Path=/; SameSite=Lax`,
       });
     }
 
     case "/": {
       const now = currentState(req);
       const choices = Object.entries(STATES).map(([key, label]) =>
-        link(`/state?s=${key}`, label, key === now ? "(showing now)" : "", key === now)
+        link(`/state?s=${key}`, label, key === now ? "(showing now)" : "", key === now),
       );
       return send(res, 200, page("Show the portal with", choices.join("")));
     }
@@ -219,7 +205,6 @@ async function handle(req, res) {
   }
 }
 
-/** `localhost` is two addresses, and a server on either one would shadow ours. */
 async function isTaken(port) {
   for (const host of ["127.0.0.1", "::1"]) {
     const code = await new Promise((resolve) => {
@@ -234,20 +219,21 @@ async function isTaken(port) {
 
 for (const [port, what] of [
   [PORT, "the portal"],
-  [IDP_PORT, "the local sign-in"]
+  [IDP_PORT, "the local sign-in"],
 ]) {
   if (await isTaken(port)) {
     console.error(
       `Port ${port} is already in use, and ${what} needs it. ` +
-        `See what holds it with: ss -ltnp 'sport = :${port}'`
+        `See what holds it with: ss -ltnp 'sport = :${port}'`,
     );
     process.exit(1);
   }
 }
 
 const issuer = createServer((req, res) => {
-  // A malformed request must not take the process down.
-  handle(req, res).catch(() => (res.headersSent ? res.destroy() : send(res, 400, page("Bad request", ""))));
+  handle(req, res).catch(() =>
+    res.headersSent ? res.destroy() : send(res, 400, page("Bad request", "")),
+  );
 });
 
 issuer.on("error", (error) => {
@@ -261,8 +247,8 @@ issuer.listen(IDP_PORT, "localhost", () => {
       "",
       `  Portal          ${PORTAL}  (sign in as ${PEOPLE.keeper.name})`,
       `  Service states  ${ISSUER}  (choose what the portal shows)`,
-      ""
-    ].join("\n")
+      "",
+    ].join("\n"),
   );
 
   const next = spawn(
@@ -273,7 +259,7 @@ issuer.listen(IDP_PORT, "localhost", () => {
       "-p",
       String(PORT),
       "-H",
-      "localhost"
+      "localhost",
     ],
     {
       cwd: fileURLToPath(new URL("..", import.meta.url)),
@@ -281,7 +267,6 @@ issuer.listen(IDP_PORT, "localhost", () => {
       env: {
         ...process.env,
         ...BLANK,
-        // Its flush is a detached process, which would outlive a stop.
         NEXT_TELEMETRY_DISABLED: "1",
         PORTAL_DEMO_SERVICES: "true",
         AUTH_SECRET: randomBytes(32).toString("base64"),
@@ -291,12 +276,11 @@ issuer.listen(IDP_PORT, "localhost", () => {
         AUTH_OIDC_ID: CLIENT_ID,
         AUTH_OIDC_SECRET: CLIENT_SECRET,
         AUTH_OIDC_NAME: "a local account",
-        AUTH_ALLOWED_OIDC_SUBJECTS: "keeper"
-      }
-    }
+        AUTH_ALLOWED_OIDC_SUBJECTS: "keeper",
+      },
+    },
   );
 
-  // Next stops its own workers on a signal; this process leaves when Next has.
   for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(signal, () => next.kill(signal));
   process.on("exit", () => next.kill());
   next.on("exit", (code) => process.exit(code ?? 1));

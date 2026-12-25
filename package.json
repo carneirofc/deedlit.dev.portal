@@ -9,8 +9,8 @@
     "build": "next build",
     "postbuild": "node scripts/copy-next-static.js",
     "start": "cross-env PORT=3001 node .next/standalone/server.js",
-    "lint": "biome lint . && node scripts/check-comments.mjs",
-    "lint:fix": "biome lint . --write",
+    "lint": "biome check . --error-on-warnings && node scripts/check-comments.mjs",
+    "lint:fix": "biome check . --write",
     "test": "vitest run"
   },
   "dependencies": {

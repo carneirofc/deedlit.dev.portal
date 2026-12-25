@@ -1,31 +1,21 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { basename, extname, resolve } from "node:path";
 import { getLeadingCommentRanges, getTrailingCommentRanges, SyntaxKind } from "typescript/ast";
 import { API } from "typescript/sync";
 
-const BASELINE = new URL("./comment-baseline.json", import.meta.url);
-const DIRECTIVE =
-  /^(?:\/\/\/\s*<|\/[/*]+!?\s*(?:eslint|biome-ignore|oxlint|prettier-ignore|@ts-|@vite-ignore|@__|#__|webpack|@jsx|@license|@preserve|SPDX-|v8 ignore|c8 ignore|istanbul ignore))/;
+const SCRIPT_DIRECTIVE =
+  /^(?:\/\/\/\s*<|\/[/*]+!?\s*(?:biome-ignore|@ts-expect-error|@license|@preserve|SPDX-))/;
+const HASH_DIRECTIVE =
+  /^#(?:!|\s*(?:syntax=|hadolint ignore=|yamllint |noqa|type:|SPDX-|v\d+\.\d+\.\d+$))/;
+const PYTHON_METADATA = /^# \/\/\/ script\n(?:#(?: .*)?\n)*?# \/\/\/$/gm;
 
 const typescript = new API();
 
-function trackedSourceFiles() {
-  const patterns = ["*.ts", "*.tsx", "*.mts", "*.cts", "*.js", "*.jsx", "*.mjs", "*.cjs"];
-  return execFileSync("git", ["ls-files", "-co", "--exclude-standard", "-z", ...patterns], {
-    encoding: "utf8",
-    maxBuffer: 64 * 1024 * 1024,
-  })
-    .split("\0")
-    .filter((path) => path && existsSync(path))
-    .sort();
-}
-
-function comments(path) {
-  const text = readFileSync(path, "utf8");
+function scriptComments(text, path) {
   using retained = typescript.createSourceFile(resolve(path), text);
   const source = retained.sourceFile;
-  const starts = new Map();
+  const found = new Map();
   const visit = (node) => {
     if (node.kind === SyntaxKind.JsxText) return;
     const children = node.getChildren(source);
@@ -38,34 +28,73 @@ function comments(path) {
       ...(getTrailingCommentRanges(text, node.pos) ?? []),
     ];
     for (const { pos, end } of ranges) {
-      if (end <= node.getStart(source)) starts.set(pos, text.slice(pos, end));
+      if (end <= node.getStart(source)) found.set(pos, text.slice(pos, end));
     }
   };
   visit(source);
-  return [...starts]
-    .filter(([, comment]) => !DIRECTIVE.test(comment))
-    .sort(([a], [b]) => a - b)
-    .map(([pos, comment]) => ({
-      line: source.getLineAndCharacterOfPosition(pos).line + 1,
-      text: comment.split("\n", 1)[0],
-    }));
+  return [...found].filter(([, comment]) => !SCRIPT_DIRECTIVE.test(comment));
 }
 
-const found = new Map(trackedSourceFiles().map((path) => [path, comments(path)]));
-typescript.close();
-const counts = Object.fromEntries(
-  [...found].filter(([, items]) => items.length > 0).map(([path, items]) => [path, items.length]),
-);
+function matchesOutsideStrings(text, comment) {
+  const token = new RegExp(`"(?:\\\\.|[^"\\\\\\n])*"|'(?:\\\\.|[^'\\\\\\n])*'|(${comment})`, "gm");
+  return [...text.matchAll(token)]
+    .filter((match) => match[1] !== undefined)
+    .map((match) => [match.index, match[1]]);
+}
 
-if (process.argv.includes("--update")) {
-  writeFileSync(BASELINE, `${JSON.stringify(counts, null, 2)}\n`);
-} else {
-  const baseline = JSON.parse(readFileSync(BASELINE, "utf8"));
-  for (const [path, count] of Object.entries(counts)) {
-    const allowed = baseline[path] ?? 0;
-    if (count <= allowed) continue;
+const blockComments = (text) =>
+  matchesOutsideStrings(text, String.raw`\/\*[\s\S]*?\*\/`).filter(
+    ([, comment]) => !SCRIPT_DIRECTIVE.test(comment),
+  );
+const jsonComments = (text) => matchesOutsideStrings(text, String.raw`\/\*[\s\S]*?\*\/|\/\/[^\n]*`);
+const hashComments = (text) =>
+  matchesOutsideStrings(
+    text.replace(PYTHON_METADATA, (block) => block.replace(/[^\n]/g, " ")),
+    String.raw`(?<![^\s])#[^\n]*`,
+  ).filter(([, comment]) => !HASH_DIRECTIVE.test(comment));
+const dockerComments = (text) =>
+  [...text.matchAll(/^[ \t]*(#[^\n]*)/gm)]
+    .map((match) => [match.index, match[1]])
+    .filter(([, comment]) => !HASH_DIRECTIVE.test(comment));
+
+const SCANNERS = {
+  ...Object.fromEntries(
+    [".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"].map((ext) => [
+      ext,
+      scriptComments,
+    ]),
+  ),
+  ".css": blockComments,
+  ".json": jsonComments,
+  ".jsonc": jsonComments,
+  ".yaml": hashComments,
+  ".yml": hashComments,
+  ".toml": hashComments,
+  ".py": hashComments,
+  ".sh": hashComments,
+};
+
+function scannerFor(path) {
+  return basename(path).startsWith("Dockerfile") ? dockerComments : SCANNERS[extname(path)];
+}
+
+const paths = execFileSync("git", ["ls-files", "-co", "--exclude-standard", "-z"], {
+  encoding: "utf8",
+  maxBuffer: 64 * 1024 * 1024,
+})
+  .split("\0")
+  .filter((path) => path && basename(path) !== "pnpm-lock.yaml" && existsSync(path))
+  .sort();
+
+for (const path of paths) {
+  const scan = scannerFor(path);
+  if (!scan) continue;
+  const text = readFileSync(path, "utf8");
+  for (const [position, comment] of scan(text, path)) {
     process.exitCode = 1;
-    console.error(`${path}: ${count} comments, ${allowed} allowed. Rename or restructure instead.`);
-    for (const { line, text } of found.get(path)) console.error(`  ${path}:${line}: ${text}`);
+    const line = text.slice(0, position).split("\n").length;
+    console.error(`${path}:${line}: ${comment.split("\n", 1)[0]}`);
   }
 }
+typescript.close();
+if (process.exitCode) console.error("Comments are not allowed. Rename or restructure instead.");
