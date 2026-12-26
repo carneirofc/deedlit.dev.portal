@@ -4,6 +4,8 @@ on:
   push:
     branches: [master, main]
   pull_request:
+  schedule:
+    - cron: "23 6 * * *"
   workflow_dispatch:
 
 concurrency:
@@ -48,6 +50,17 @@ jobs:
         with:
           dockerfile: Dockerfile
           failure-threshold: warning
+
+  next-release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Check for a newer Next.js patch
+        run: node scripts/check-next-patch.mjs
 
   scan:
     needs: verify

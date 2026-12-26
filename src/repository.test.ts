@@ -1,6 +1,9 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import { describe, expect, it } from "vitest";
+import nextConfig from "../next.config";
 
 const tracked = execFileSync("git", ["ls-files", "-co", "--exclude-standard"], { encoding: "utf8" })
   .split("\n")
@@ -12,6 +15,35 @@ function offenders(paths: string[], pattern: RegExp): string[] {
   return paths.flatMap((path) =>
     [...read(path).matchAll(new RegExp(pattern, "g"))].map((match) => `${path}: ${match[0]}`),
   );
+}
+
+const STATIC_IMPORT = /^(?:import|export)\s(?!type\s)(?:[^"';]*?\sfrom\s)?"([^"]+)"/gm;
+
+function loadedUpFront(entries: string[]): { files: string[]; packages: string[] } {
+  const files = new Set(entries);
+  const packages = new Set<string>();
+  for (const file of files) {
+    for (const [, specifier] of read(file).matchAll(STATIC_IMPORT)) {
+      if (!/^(?:@\/|\.)/.test(specifier)) {
+        packages.add(specifier);
+        continue;
+      }
+      const base = specifier.replace(/^@\//, "src/");
+      const path = base === specifier ? join(dirname(file), specifier) : base;
+      const found = [path, `${path}.ts`, `${path}.tsx`].find((candidate) =>
+        tracked.includes(candidate),
+      );
+      if (!found) throw new Error(`${file} imports ${specifier}, which is not a file here`);
+      if (/\.tsx?$/.test(found)) files.add(found);
+    }
+  }
+  return { files: [...files].sort(), packages: [...packages].sort() };
+}
+
+function lockedNext(): { major: number; minor: number; patch: number } {
+  const resolved = /^ {6}next:\n {8}specifier: .+\n {8}version: (\d+)\.(\d+)\.(\d+)(?![\w.-])/m;
+  const [, major, minor, patch] = resolved.exec(read("pnpm-lock.yaml"))?.map(Number) ?? [];
+  return { major, minor, patch };
 }
 
 function animationsOutsideMotionQuery(css: string): string[] {
@@ -95,14 +127,54 @@ describe("session boundary", () => {
   });
 });
 
+describe("request bodies", () => {
+  it("are buffered for the proxy only up to the size of a form post", () => {
+    expect(nextConfig(PHASE_PRODUCTION_BUILD).experimental?.proxyClientMaxBodySize).toBe("64kb");
+  });
+});
+
 describe("module boundaries", () => {
   const sources = matching(/^(?:src|dev)\/.*\.tsx?$/).filter((path) => !path.endsWith(".test.ts"));
 
-  it("reads services only through the snapshot", () => {
-    const importers = sources.filter((path) =>
-      /from "[^"]*(?:server|\.)\/(?:discover|health)"/.test(read(path)),
-    );
-    expect(importers).toEqual(["src/features/services/server/snapshot.ts"]);
+  const importers = (module: string, keyword = "(?:from |import\\()") =>
+    sources
+      .filter((path) =>
+        new RegExp(`${keyword}"[^"]*(?:server|\\.)/(?:${module})(?:\\.ts)?"`).test(read(path)),
+      )
+      .sort();
+
+  it("discovers and probes in one module only", () => {
+    expect(importers("discover|health")).toEqual(["src/features/services/server/collect.ts"]);
+    expect(importers("collect")).toEqual([
+      "src/features/services/server/snapshot.ts",
+      "src/prober.ts",
+    ]);
+  });
+
+  it("never loads that module up front in the web process", () => {
+    const web = loadedUpFront(matching(/^src\/(?:app\/.*|proxy)\.tsx?$/)).files;
+    expect(web).toContain("src/features/services/server/snapshot.ts");
+    expect(web.filter((path) => /server\/(?:collect|discover|health)\.ts$/.test(path))).toEqual([]);
+    expect(importers("collect", "await import\\(")).toEqual([
+      "src/features/services/server/snapshot.ts",
+    ]);
+  });
+
+  it("builds the prober without the web app, a package or a sign-in setting", () => {
+    const { files, packages } = loadedUpFront(["src/prober.ts"]);
+    expect(files).toEqual([
+      "src/features/services/data/local-services.ts",
+      "src/features/services/server/collect.ts",
+      "src/features/services/server/discover.ts",
+      "src/features/services/server/health.ts",
+      "src/features/services/server/prober-server.ts",
+      "src/features/services/server/snapshot-cache.ts",
+      "src/features/services/types.ts",
+      "src/lib/logger.ts",
+      "src/prober.ts",
+    ]);
+    expect(packages.filter((name) => !name.startsWith("node:"))).toEqual([]);
+    expect(offenders(files, /AUTH_\w+/)).toEqual([]);
   });
 
   it("keeps the health endpoint free of dependencies", () => {
@@ -146,6 +218,11 @@ describe("supply chain", () => {
     expect(manifest.packageManager).toBe(`pnpm@${version}`);
   });
 
+  it("installs in the image with the release-age exceptions of the repository", () => {
+    expect(tracked).toContain("pnpm-workspace.yaml");
+    expect(dockerfile).toMatch(/^COPY package\.json pnpm-lock\.yaml pnpm-workspace\.yaml \.\/$/m);
+  });
+
   it("starts every stage from one digest-pinned Ubuntu, another stage or scratch", () => {
     const stages = [...dockerfile.matchAll(/^FROM (\S+) AS (\S+)$/gm)];
     const names = stages.map(([, , name]) => name);
@@ -156,9 +233,33 @@ describe("supply chain", () => {
     expect(external[0]).toMatch(/^docker\.io\/library\/ubuntu:26\.04@sha256:[0-9a-f]{64}$/);
   });
 
-  it("stays above the Next.js releases with middleware bypasses", () => {
-    const [major, minor] = manifest.dependencies.next.replace(/^\D+/, "").split(".").map(Number);
-    expect(major * 1000 + minor).toBeGreaterThanOrEqual(16_003);
+  it("resolves Next.js to a release with the December 2026 security fixes", () => {
+    const { major, minor, patch } = lockedNext();
+    expect(major * 1_000_000 + minor * 1000 + patch).toBeGreaterThanOrEqual(16_005_002);
+  });
+
+  it("hears about new releases without a commit", () => {
+    const workflow = read(".github/workflows/portal.yml");
+    expect(workflow).toMatch(/^ {2}schedule:\n {4}- cron: "/m);
+    expect(workflow).toMatch(/run: node scripts\/check-next-patch\.mjs$/m);
+
+    const ecosystems = read(".github/dependabot.yml").matchAll(/^ {2}- package-ecosystem: (.+)$/gm);
+    expect([...ecosystems].map(([, name]) => name)).toEqual(["npm", "docker", "github-actions"]);
+  });
+
+  it("still scans the image while a newer Next.js patch is waiting", () => {
+    const [, ...jobs] = read(".github/workflows/portal.yml").split(/^ {2}(?=[\w-]+:\n {4}\S)/m);
+    const blocking = jobs.filter((job) => /^(?:verify|scan):/.test(job));
+    expect(blocking).toHaveLength(2);
+    expect(blocking.join("")).not.toContain("check-next-patch");
+  });
+
+  it("ships the prober next to the web server, in the image and in a local build", () => {
+    const { outDir } = JSON.parse(read("tsconfig.prober.json")).compilerOptions;
+    expect(outDir).toBe(".next/standalone/prober");
+    expect(dockerfile).toMatch(/^COPY --from=builder \/app\/\.next\/standalone \.\/$/m);
+    expect(dockerfile).toContain("node_modules/.bin/tsc -p tsconfig.prober.json");
+    expect(manifest.scripts.postbuild).toContain("tsc -p tsconfig.prober.json");
   });
 
   it("runs as a numeric user", () => {

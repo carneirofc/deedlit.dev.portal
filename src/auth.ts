@@ -20,6 +20,7 @@ import {
   oidcProvider,
   oidcUsername,
 } from "@/lib/auth/oidc";
+import { isSessionCurrent } from "@/lib/auth/session-age";
 import { logger } from "@/lib/logger";
 import { safeAuthRedirect } from "@/lib/safe-redirect";
 
@@ -39,6 +40,17 @@ export function hasUsableSecret(): boolean {
 }
 
 const configuredAuthUrl = process.env.AUTH_URL?.trim();
+const secureCookies = configuredAuthUrl
+  ? configuredAuthUrl.startsWith("https://")
+  : process.env.NODE_ENV === "production";
+
+const HOST_ONLY_COOKIES = {
+  sessionToken: { name: "__Host-authjs.session-token" },
+  callbackUrl: { name: "__Host-authjs.callback-url" },
+  pkceCodeVerifier: { name: "__Host-authjs.pkce.code_verifier" },
+  state: { name: "__Host-authjs.state" },
+  nonce: { name: "__Host-authjs.nonce" },
+};
 
 export interface SignInProvider {
   id: string;
@@ -59,6 +71,11 @@ export function signInProviders(): SignInProvider[] {
 }
 
 export function stillAuthorized(token: JWT): boolean {
+  if (!isSessionCurrent(token.signedInAt)) {
+    logger.warn("Portal session rejected: its sign-in is too old, revoked or not recorded");
+    return false;
+  }
+
   switch (token.provider) {
     case GITHUB_PROVIDER_ID:
       return (
@@ -130,9 +147,8 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
   session: { strategy: "jwt", maxAge: SESSION_MAX_AGE_SECONDS },
   jwt: { maxAge: SESSION_MAX_AGE_SECONDS },
   trustHost: true,
-  useSecureCookies: configuredAuthUrl
-    ? configuredAuthUrl.startsWith("https://")
-    : process.env.NODE_ENV === "production",
+  useSecureCookies: secureCookies,
+  ...(secureCookies ? { cookies: HOST_ONLY_COOKIES } : {}),
   pages: {
     signIn: "/login",
     error: "/login",
@@ -144,6 +160,11 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
 
     async signIn({ account, profile }) {
       if (!hasUsableSecret()) return false;
+
+      if (!isSessionCurrent(Date.now())) {
+        logger.warn("Portal sign-in denied: PORTAL_SESSIONS_VALID_FROM refuses new sessions");
+        return false;
+      }
 
       const claims = profile as Record<string, unknown> | undefined;
 
@@ -162,6 +183,8 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
 
     async jwt({ token, account, profile }) {
       if (!hasUsableSecret()) return null;
+
+      if (account) token.signedInAt = Date.now();
 
       const claims = profile as Record<string, unknown> | undefined;
 

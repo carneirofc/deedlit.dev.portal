@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { request as httpsRequest } from "node:https";
-import { localServiceApps } from "@/features/services/data/local-services";
+import { logger } from "../../../lib/logger.ts";
+import { localServiceApps } from "../data/local-services.ts";
 import {
   type DiscoveryFailure,
   type LocalServiceApp,
@@ -11,8 +12,7 @@ import {
   type ServiceCategory,
   type ServiceIcon,
   type ServiceLink,
-} from "@/features/services/types";
-import { logger } from "@/lib/logger";
+} from "../types.ts";
 
 const SA_DIR = "/var/run/secrets/kubernetes.io/serviceaccount";
 const TOKEN_PATH = `${SA_DIR}/token`;

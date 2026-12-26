@@ -59,6 +59,8 @@ export interface LocalServiceApp {
   probeUrl?: string;
 }
 
+export type BoardApp = Omit<LocalServiceApp, "probeUrl">;
+
 export type HealthState = "up" | "down" | "unknown";
 
 export interface ServiceHealth {
@@ -70,7 +72,19 @@ export interface ServiceHealth {
 
 export type ServiceHealthMap = Record<string, ServiceHealth>;
 
-export type DiscoveryFailure = "rbac" | "unauthenticated" | "unreachable" | "invalid-response";
+export type DiscoveryFailure =
+  "rbac" | "unauthenticated" | "unreachable" | "invalid-response" | "prober-unavailable";
+
+export interface PortalSnapshot {
+  apps: BoardApp[];
+  health: ServiceHealthMap;
+  collectedAt: string;
+  degraded?: {
+    reason: DiscoveryFailure;
+    since: string;
+    servingLastGood: boolean;
+  };
+}
 
 export interface RefreshState {
   refreshed: boolean | null;

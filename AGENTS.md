@@ -21,31 +21,39 @@
 - Sign-in is also authorization and fails closed: missing or broken config, an unknown provider, or no allow-list rule means refusal. No fallback between providers.
 - The app has no login bypass and must not get one, local development included.
 - Never cache authorization in the token. `stillAuthorized()` re-derives it from current config on every `auth()` call; `githubGrant` is evidence, not a verdict, and a token without it is refused. Do not store an `authorized` boolean.
-- GitHub org/team membership and IdP group changes are not re-checked until the next sign-in, and 8h is an idle timeout. To revoke such a member at once, change the allow-list or org/team config, or rotate `AUTH_SECRET`.
-- Never persist a provider access token in the JWT.
+- GitHub org/team membership and IdP group changes are not re-checked until the next sign-in. A session ends after 8h idle and at most 24h after its sign-in; `signedInAt` is written only when `account` is present, so use never extends it, and a token without it is refused.
+- There is no server-side session, so signing out clears only that browser's cookie. To revoke at once, change the allow-list or org/team config, or set `PORTAL_SESSIONS_VALID_FROM` to now, which ends every session that began before it. An unreadable value refuses everyone.
+- Never persist a provider access token in the JWT. Ask GitHub for `read:org` only when an organization is configured.
 - Allow-lists match `token.verifiedEmail` (`email_verified === true`; a missing claim is unverified), never `email`.
 - Prefer `login:id` in `AUTH_ALLOWED_GITHUB_USERS`; a freed login can be re-registered by someone else.
 - `AUTH_SECRET` is at least 32 characters. `AUTH_TRUST_HOST=true` is required behind Traefik.
 - `AUTH_URL` is required in a deployment: without it the origin comes from client-controlled headers, and its `https` scheme turns on secure cookies. Keep it in step with the Ingress host.
+- Over https every Auth.js cookie is named `__Host-`, not its default `__Secure-`. Keep it so, for a new cookie too: a sibling host can set a `__Secure-` cookie with `Domain=`, and one planted session chunk, callback URL or PKCE verifier locks everyone out.
 - Never pass a raw `callbackUrl` to `redirect()`; use `safeCallbackUrl()`.
 
 ## Security (do not weaken)
 
 - Inline scripts take the CSP nonce from `x-nonce`; never allow `unsafe-inline` for scripts. The CSP must be on the request as well as the response, or Next's own scripts are blocked.
 - Never add an "insecure TLS" switch to the OIDC, apiserver or probe paths. OIDC issuers must be `https` outside loopback.
+- One image, two processes. `src/prober.ts` holds the cluster token and probes; the web process faces the internet. With `PORTAL_PROBER_URL` set the web process only reads the prober, and must never fall back to collecting by itself.
+- Only `server/collect.ts` imports discovery and probing, and `server/snapshot.ts` loads it lazily, after ruling the prober out.
+- The prober takes nothing from a request, holds no secret and must start without any `AUTH_*` setting. Its modules import each other by relative `.ts` path, so `tsconfig.prober.json` refuses to compile web code into it.
+- What the prober answers is untrusted input: `server/parse-snapshot.ts` keeps only known fields, and only `https` addresses.
 - Probe targets come from annotations: keep both the validation in `server/discover.ts` and the final URL check in `server/health.ts`.
 - The cluster token gets two verbs: `list` on Ingresses and `get` on named Services. Never `list` Services (that is a cluster inventory). Keep the ClusterRole in `deedlit.dev.infra` matched.
-- Read services through `server/snapshot.ts`, which bounds fan-out; call `invalidatePortalSnapshot()` only for a genuine re-probe. Keep its deadlines. Discovery failure is explicit, never an empty list, and only the reason enum reaches the client.
+- Read services through `server/snapshot.ts`; `server/snapshot-cache.ts` bounds the fan-out in both processes. Call `invalidatePortalSnapshot()` only for a genuine re-probe. Keep its deadlines. Discovery failure is explicit, never an empty list, and only the reason enum reaches the client.
 - `/api/health` stays dependency-free.
 - Nothing is indexable: keep `robots.txt`, `noindex` and `X-Robots-Tag`.
 - Rate limits key on `sessionKey(session)`, or on `clientAddress()` without a session. Trust `CF-Connecting-IP` only when `PORTAL_ALLOW_PUBLIC_EDGE=true`. At the map cap evict the oldest window; never refuse new keys.
 - Unless `PORTAL_ALLOW_PUBLIC_EDGE=true`, a request that came through Cloudflare gets a bare 404 before any other work.
-- `next` 16.3.0 is the floor: older releases have auth and middleware bypass CVEs that defeat the session boundary.
+- Keep `proxyClientMaxBodySize` in `next.config.ts` at 64kb: the proxy buffers every body, anonymous ones included, and the default of 10 MB lets one client exhaust the memory. It is experimental, so check it still exists on a Next upgrade.
+- `next` 16.5.2 is the floor, read from `pnpm-lock.yaml`: older releases have published auth, middleware bypass and denial of service bugs. CI also fails when the locked release is behind the newest patch of its minor, because advisories reach `pnpm audit` late or never.
 
 ## Deployment
 
 - CI publishes nothing. The image is built locally and pushed by hand to the deployment's registry, and its digest is pinned in `apps/portal/values-prd.yaml` in `deedlit.dev.infra`, which also decides exposure.
-- `docs/image.md` says how to refresh each pin in the `Dockerfile`.
+- A merged dependency bump, security fixes included, changes nothing in production until the image is rebuilt, pushed and its new digest pinned there.
+- `docs/image.md` says how to refresh each pin in the `Dockerfile`, and how new releases are noticed.
 - Keep `pnpm-lock.yaml` multi-platform. A missing platform fails late, in the Tailwind build, with `Cannot find module '../lightningcss.<platform>.node'`.
 
 ## Local development

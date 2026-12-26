@@ -23,7 +23,7 @@ RUN curl -fsSLo /tmp/pnpm.tgz "https://registry.npmjs.org/@pnpm/exe.linux-x64/-/
  && rm /tmp/pnpm.tgz
 WORKDIR /app
 
-COPY package.json pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY vendor/ ./vendor/
 
 RUN pnpm install --frozen-lockfile --ignore-scripts
@@ -37,7 +37,8 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
 RUN node_modules/.bin/next build \
- && node scripts/copy-next-static.js
+ && node scripts/copy-next-static.js \
+ && node_modules/.bin/tsc -p tsconfig.prober.json
 
 RUN rm -rf .next/standalone/node_modules/typescript \
       .next/standalone/node_modules/.pnpm/node_modules/typescript \

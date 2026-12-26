@@ -12,6 +12,11 @@ issuer, or both, each with an allow-list.
 | `/api/portal/services` | The dashboard data as JSON                               |
 | `/api/health`          | Liveness and readiness (public)                          |
 
+One image runs two processes. The web server (`server.js`) serves these routes.
+The prober (`prober/prober.js`) finds the services and checks their health, so the
+process that faces the internet needs neither the cluster token nor a way to
+reach what it lists. Without `PORTAL_PROBER_URL` the web server does both.
+
 Services are not listed in code: a labelled Ingress becomes a card. See
 [the services feature](src/features/services/README.md).
 
@@ -39,6 +44,17 @@ pnpm test
 pnpm build
 docker build -t portal .
 ```
+
+After `pnpm build`, run both processes as a deployment does:
+
+```bash
+PORT=3002 HOSTNAME=127.0.0.1 node .next/standalone/prober/prober.js
+PORT=3001 HOSTNAME=127.0.0.1 PORTAL_PROBER_URL=http://127.0.0.1:3002 \
+  AUTH_URL=http://127.0.0.1:3001 AUTH_SECRET="$(openssl rand -base64 32)" \
+  node .next/standalone/server.js
+```
+
+Add a provider from `.env.example` to the second one to sign in.
 
 ## Keyboard
 
