@@ -37,7 +37,8 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
 RUN node_modules/.bin/next build \
- && node scripts/copy-next-static.js
+ && node scripts/copy-next-static.js \
+ && node_modules/.bin/tsc -p tsconfig.prober.json
 
 RUN rm -rf .next/standalone/node_modules/typescript \
       .next/standalone/node_modules/.pnpm/node_modules/typescript \
