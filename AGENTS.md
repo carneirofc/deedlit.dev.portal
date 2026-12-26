@@ -23,7 +23,7 @@
 - Never cache authorization in the token. `stillAuthorized()` re-derives it from current config on every `auth()` call; `githubGrant` is evidence, not a verdict, and a token without it is refused. Do not store an `authorized` boolean.
 - GitHub org/team membership and IdP group changes are not re-checked until the next sign-in. A session ends after 8h idle and at most 24h after its sign-in; `signedInAt` is written only when `account` is present, so use never extends it, and a token without it is refused.
 - There is no server-side session, so signing out clears only that browser's cookie. To revoke at once, change the allow-list or org/team config, or set `PORTAL_SESSIONS_VALID_FROM` to now, which ends every session that began before it. An unreadable value refuses everyone.
-- Never persist a provider access token in the JWT.
+- Never persist a provider access token in the JWT. Ask GitHub for `read:org` only when an organization is configured.
 - Allow-lists match `token.verifiedEmail` (`email_verified === true`; a missing claim is unverified), never `email`.
 - Prefer `login:id` in `AUTH_ALLOWED_GITHUB_USERS`; a freed login can be re-registered by someone else.
 - `AUTH_SECRET` is at least 32 characters. `AUTH_TRUST_HOST=true` is required behind Traefik.

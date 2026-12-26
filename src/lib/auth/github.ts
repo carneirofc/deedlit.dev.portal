@@ -71,9 +71,8 @@ export function isGitHubConfigured(): boolean {
 }
 
 export function githubProvider(): Provider {
-  return GitHub({
-    authorization: { params: { scope: "read:user user:email read:org" } },
-  });
+  const scope = ["read:user", "user:email", ...(allowedOrg() ? ["read:org"] : [])].join(" ");
+  return GitHub({ authorization: { params: { scope } } });
 }
 
 async function githubGet(path: string, token: string): Promise<Response> {
