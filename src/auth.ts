@@ -20,6 +20,7 @@ import {
   oidcProvider,
   oidcUsername,
 } from "@/lib/auth/oidc";
+import { isSessionCurrent } from "@/lib/auth/session-age";
 import { logger } from "@/lib/logger";
 import { safeAuthRedirect } from "@/lib/safe-redirect";
 
@@ -59,6 +60,11 @@ export function signInProviders(): SignInProvider[] {
 }
 
 export function stillAuthorized(token: JWT): boolean {
+  if (!isSessionCurrent(token.signedInAt)) {
+    logger.warn("Portal session rejected: its sign-in is too old, revoked or not recorded");
+    return false;
+  }
+
   switch (token.provider) {
     case GITHUB_PROVIDER_ID:
       return (
@@ -145,6 +151,11 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
     async signIn({ account, profile }) {
       if (!hasUsableSecret()) return false;
 
+      if (!isSessionCurrent(Date.now())) {
+        logger.warn("Portal sign-in denied: PORTAL_SESSIONS_VALID_FROM refuses new sessions");
+        return false;
+      }
+
       const claims = profile as Record<string, unknown> | undefined;
 
       switch (account?.provider) {
@@ -162,6 +173,8 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
 
     async jwt({ token, account, profile }) {
       if (!hasUsableSecret()) return null;
+
+      if (account) token.signedInAt = Date.now();
 
       const claims = profile as Record<string, unknown> | undefined;
 
