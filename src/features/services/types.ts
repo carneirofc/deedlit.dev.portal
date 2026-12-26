@@ -59,6 +59,8 @@ export interface LocalServiceApp {
   probeUrl?: string;
 }
 
+export type BoardApp = Omit<LocalServiceApp, "probeUrl">;
+
 export type HealthState = "up" | "down" | "unknown";
 
 export interface ServiceHealth {

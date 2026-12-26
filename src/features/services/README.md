@@ -76,7 +76,9 @@ add a mesh or a NetworkPolicy, not TLS in the prober.
 
 `server/snapshot.ts` shares one result for 15 seconds and coalesces requests, so
 a signed-in user holding F5 does not become traffic against every service. The
-refresh button invalidates it, within its rate limit.
+refresh button invalidates it, within its rate limit. The probe address is
+dropped once a service has been probed: `BoardApp` has no `probeUrl`, so neither
+the page nor the API can hand an in-cluster address to the browser.
 
 | Bound                  | Value                                           |
 | ---------------------- | ----------------------------------------------- |

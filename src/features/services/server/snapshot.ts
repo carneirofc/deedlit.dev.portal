@@ -1,6 +1,7 @@
 import { discoverServices } from "@/features/services/server/discover";
 import { checkServices } from "@/features/services/server/health";
 import type {
+  BoardApp,
   DiscoveryFailure,
   LocalServiceApp,
   ServiceHealthMap,
@@ -13,7 +14,7 @@ const FAILURE_TTL_MS = 5_000;
 export const COLLECT_DEADLINE_MS = 16_000;
 
 export interface PortalSnapshot {
-  apps: LocalServiceApp[];
+  apps: BoardApp[];
   health: ServiceHealthMap;
   collectedAt: string;
   degraded?: {
@@ -38,13 +39,17 @@ function degradedSnapshot(reason: DiscoveryFailure): PortalSnapshot {
   };
 }
 
+function toBoardApp({ probeUrl: _probeUrl, ...app }: LocalServiceApp): BoardApp {
+  return app;
+}
+
 async function collect(): Promise<PortalSnapshot> {
   const discovery = await discoverServices();
   if (!discovery.ok) return degradedSnapshot(discovery.reason);
 
   const health = await checkServices(discovery.apps);
   const snapshot: PortalSnapshot = {
-    apps: discovery.apps,
+    apps: discovery.apps.map(toBoardApp),
     health,
     collectedAt: new Date().toISOString(),
   };

@@ -2,13 +2,13 @@ import { cookies } from "next/headers";
 import { localServiceApps } from "@/features/services/data/local-services";
 import type { PortalSnapshot } from "@/features/services/server/snapshot";
 import {
-  type LocalServiceApp,
+  type BoardApp,
   SERVICE_CATEGORIES,
   SERVICE_ICONS,
   type ServiceHealth,
 } from "@/features/services/types";
 
-const SWITCHER: LocalServiceApp = {
+const SWITCHER: BoardApp = {
   id: "demo-switcher",
   name: "Demo States",
   host: "localhost:3019",
@@ -57,7 +57,7 @@ const unknown = (): ServiceHealth => ({
   checkedAt: ago(0),
 });
 
-function manyApps(count: number): LocalServiceApp[] {
+function manyApps(count: number): BoardApp[] {
   return Array.from({ length: count }, (_, index) => {
     if (index === 0) return SWITCHER;
     const name = NAMES[index % NAMES.length];
@@ -80,7 +80,7 @@ function manyApps(count: number): LocalServiceApp[] {
 }
 
 function view(
-  apps: LocalServiceApp[],
+  apps: BoardApp[],
   healthOf: (index: number) => ServiceHealth,
   rest: Partial<PortalSnapshot> = {},
 ): PortalSnapshot {

@@ -1,6 +1,6 @@
 import { Tower, TowerDefs } from "@/components/scene/Tower";
 import { stateOf } from "@/features/services/lib/summary";
-import type { LocalServiceApp, ServiceHealthMap } from "@/features/services/types";
+import type { BoardApp, ServiceHealthMap } from "@/features/services/types";
 
 function heightOf(id: string): number {
   let hash = 0;
@@ -9,7 +9,7 @@ function heightOf(id: string): number {
 }
 
 interface SkylineProps {
-  apps: LocalServiceApp[];
+  apps: BoardApp[];
   health: ServiceHealthMap;
   activeId: string | null;
   shownIds: ReadonlySet<string>;

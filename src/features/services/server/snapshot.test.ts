@@ -32,6 +32,18 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe("getPortalSnapshot", () => {
+  it("probes the internal address of a service and leaves it out of the result", async () => {
+    const { getPortalSnapshot } = await load();
+    const probed = { ...app, probeUrl: "http://a.apps.svc.cluster.local:80/" };
+    discoverServices.mockResolvedValue({ ok: true, apps: [probed], source: "cluster" });
+
+    const snapshot = await getPortalSnapshot();
+
+    expect(checkServices).toHaveBeenCalledWith([probed]);
+    expect(snapshot.apps).toStrictEqual([app]);
+    expect(JSON.stringify(snapshot)).not.toContain("svc.cluster.local");
+  });
+
   it("coalesces concurrent readers and caches a good snapshot", async () => {
     const { getPortalSnapshot } = await load();
     discoverServices.mockResolvedValue({ ok: true, apps: [app], source: "cluster" });
