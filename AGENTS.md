@@ -28,6 +28,7 @@
 - Prefer `login:id` in `AUTH_ALLOWED_GITHUB_USERS`; a freed login can be re-registered by someone else.
 - `AUTH_SECRET` is at least 32 characters. `AUTH_TRUST_HOST=true` is required behind Traefik.
 - `AUTH_URL` is required in a deployment: without it the origin comes from client-controlled headers, and its `https` scheme turns on secure cookies. Keep it in step with the Ingress host.
+- Over https every Auth.js cookie is named `__Host-`, not its default `__Secure-`. Keep it so, for a new cookie too: a sibling host can set a `__Secure-` cookie with `Domain=`, and one planted session chunk, callback URL or PKCE verifier locks everyone out.
 - Never pass a raw `callbackUrl` to `redirect()`; use `safeCallbackUrl()`.
 
 ## Security (do not weaken)

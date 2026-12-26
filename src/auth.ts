@@ -40,6 +40,17 @@ export function hasUsableSecret(): boolean {
 }
 
 const configuredAuthUrl = process.env.AUTH_URL?.trim();
+const secureCookies = configuredAuthUrl
+  ? configuredAuthUrl.startsWith("https://")
+  : process.env.NODE_ENV === "production";
+
+const HOST_ONLY_COOKIES = {
+  sessionToken: { name: "__Host-authjs.session-token" },
+  callbackUrl: { name: "__Host-authjs.callback-url" },
+  pkceCodeVerifier: { name: "__Host-authjs.pkce.code_verifier" },
+  state: { name: "__Host-authjs.state" },
+  nonce: { name: "__Host-authjs.nonce" },
+};
 
 export interface SignInProvider {
   id: string;
@@ -136,9 +147,8 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
   session: { strategy: "jwt", maxAge: SESSION_MAX_AGE_SECONDS },
   jwt: { maxAge: SESSION_MAX_AGE_SECONDS },
   trustHost: true,
-  useSecureCookies: configuredAuthUrl
-    ? configuredAuthUrl.startsWith("https://")
-    : process.env.NODE_ENV === "production",
+  useSecureCookies: secureCookies,
+  ...(secureCookies ? { cookies: HOST_ONLY_COOKIES } : {}),
   pages: {
     signIn: "/login",
     error: "/login",
