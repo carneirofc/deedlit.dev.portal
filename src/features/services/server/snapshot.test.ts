@@ -3,9 +3,18 @@ import type { LocalServiceApp } from "@/features/services/types";
 
 const discoverServices = vi.fn();
 const checkServices = vi.fn();
+const readFromProber = vi.fn();
+const loaded = vi.fn();
 
-vi.mock("@/features/services/server/discover", () => ({ discoverServices }));
-vi.mock("@/features/services/server/health", () => ({ checkServices }));
+vi.mock("@/features/services/server/discover", () => {
+  loaded("discover");
+  return { discoverServices };
+});
+vi.mock("@/features/services/server/health", () => {
+  loaded("health");
+  return { checkServices };
+});
+vi.mock("@/features/services/server/prober-client", () => ({ readFromProber }));
 
 const app: LocalServiceApp = {
   id: "a",
@@ -106,5 +115,69 @@ describe("getPortalSnapshot", () => {
     await vi.advanceTimersByTimeAsync(5_000);
     await getPortalSnapshot();
     expect(discoverServices).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("getPortalSnapshot with PORTAL_PROBER_URL set", () => {
+  const PROBER = "http://prober.example.internal:3001";
+  const good = { apps: [app], health: {}, collectedAt: "2026-06-15T12:00:00.000Z" };
+
+  beforeEach(() => {
+    vi.stubEnv("PORTAL_PROBER_URL", ` ${PROBER} `);
+    readFromProber.mockReset();
+    loaded.mockReset();
+  });
+
+  it("reads the prober and never loads discovery or probing", async () => {
+    const { getPortalSnapshot } = await load();
+    readFromProber.mockResolvedValue({ ok: true, snapshot: good });
+
+    const [first] = await Promise.all([getPortalSnapshot(), getPortalSnapshot()]);
+    await getPortalSnapshot();
+
+    expect(first).toEqual(good);
+    expect(readFromProber.mock.calls).toEqual([[PROBER]]);
+    expect(loaded).not.toHaveBeenCalled();
+  });
+
+  it("does not collect by itself when the prober fails, whatever the setting holds", async () => {
+    readFromProber.mockResolvedValue({ ok: false, reason: "prober-unavailable" });
+    for (const configured of [PROBER, "not a url", "0"]) {
+      vi.stubEnv("PORTAL_PROBER_URL", configured);
+      const { getPortalSnapshot } = await load();
+      expect(await getPortalSnapshot()).toMatchObject({
+        apps: [],
+        degraded: { reason: "prober-unavailable", servingLastGood: false },
+      });
+    }
+    expect(loaded).not.toHaveBeenCalled();
+    expect(discoverServices).not.toHaveBeenCalled();
+  });
+
+  it("keeps showing the last list it read, marked degraded, while the prober is down", async () => {
+    const { getPortalSnapshot, invalidatePortalSnapshot } = await load();
+    readFromProber.mockResolvedValueOnce({ ok: true, snapshot: good });
+    await getPortalSnapshot();
+
+    readFromProber.mockResolvedValue({ ok: false, reason: "prober-unavailable" });
+    invalidatePortalSnapshot();
+    expect(await getPortalSnapshot()).toMatchObject({
+      ...good,
+      degraded: { reason: "prober-unavailable", servingLastGood: true },
+    });
+  });
+
+  it("keeps the prober's own account of a failure", async () => {
+    const { getPortalSnapshot, invalidatePortalSnapshot } = await load();
+    const degraded = { reason: "rbac", since: "2026-06-15T11:00:00.000Z", servingLastGood: true };
+    readFromProber.mockResolvedValueOnce({ ok: true, snapshot: { ...good, degraded } });
+    expect(await getPortalSnapshot()).toEqual({ ...good, degraded });
+
+    readFromProber.mockResolvedValue({ ok: false, reason: "prober-unavailable" });
+    invalidatePortalSnapshot();
+    expect((await getPortalSnapshot()).degraded).toEqual({
+      ...degraded,
+      reason: "prober-unavailable",
+    });
   });
 });

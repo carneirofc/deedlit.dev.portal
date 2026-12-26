@@ -59,6 +59,7 @@ const FAILURE_LABEL: Record<DiscoveryFailure, string> = {
   unauthenticated: "the service account token was rejected",
   unreachable: "the Kubernetes API is unreachable",
   "invalid-response": "the Kubernetes API returned an unreadable response",
+  "prober-unavailable": "the prober gave no usable answer",
 };
 
 const NAMES_SHOWN = 3;
