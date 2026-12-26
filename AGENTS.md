@@ -35,9 +35,13 @@
 
 - Inline scripts take the CSP nonce from `x-nonce`; never allow `unsafe-inline` for scripts. The CSP must be on the request as well as the response, or Next's own scripts are blocked.
 - Never add an "insecure TLS" switch to the OIDC, apiserver or probe paths. OIDC issuers must be `https` outside loopback.
+- One image, two processes. `src/prober.ts` holds the cluster token and probes; the web process faces the internet. With `PORTAL_PROBER_URL` set the web process only reads the prober, and must never fall back to collecting by itself.
+- Only `server/collect.ts` imports discovery and probing, and `server/snapshot.ts` loads it lazily, after ruling the prober out.
+- The prober takes nothing from a request, holds no secret and must start without any `AUTH_*` setting. Its modules import each other by relative `.ts` path, so `tsconfig.prober.json` refuses to compile web code into it.
+- What the prober answers is untrusted input: `server/parse-snapshot.ts` keeps only known fields, and only `https` addresses.
 - Probe targets come from annotations: keep both the validation in `server/discover.ts` and the final URL check in `server/health.ts`.
 - The cluster token gets two verbs: `list` on Ingresses and `get` on named Services. Never `list` Services (that is a cluster inventory). Keep the ClusterRole in `deedlit.dev.infra` matched.
-- Read services through `server/snapshot.ts`, which bounds fan-out; call `invalidatePortalSnapshot()` only for a genuine re-probe. Keep its deadlines. Discovery failure is explicit, never an empty list, and only the reason enum reaches the client.
+- Read services through `server/snapshot.ts`; `server/snapshot-cache.ts` bounds the fan-out in both processes. Call `invalidatePortalSnapshot()` only for a genuine re-probe. Keep its deadlines. Discovery failure is explicit, never an empty list, and only the reason enum reaches the client.
 - `/api/health` stays dependency-free.
 - Nothing is indexable: keep `robots.txt`, `noindex` and `X-Robots-Tag`.
 - Rate limits key on `sessionKey(session)`, or on `clientAddress()` without a session. Trust `CF-Connecting-IP` only when `PORTAL_ALLOW_PUBLIC_EDGE=true`. At the map cap evict the oldest window; never refuse new keys.
