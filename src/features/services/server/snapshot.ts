@@ -1,87 +1,16 @@
-import { discoverServices } from "@/features/services/server/discover";
-import { checkServices } from "@/features/services/server/health";
-import type {
-  DiscoveryFailure,
-  LocalServiceApp,
-  ServiceHealthMap,
-} from "@/features/services/types";
+import { readFromProber } from "@/features/services/server/prober-client";
+import { createSnapshotCache, type Reading } from "@/features/services/server/snapshot-cache";
 
-const TTL_MS = 15_000;
+async function readServices(): Promise<Reading> {
+  const prober = process.env.PORTAL_PROBER_URL?.trim();
+  if (prober) return await readFromProber(prober);
 
-const FAILURE_TTL_MS = 5_000;
-
-export const COLLECT_DEADLINE_MS = 16_000;
-
-export interface PortalSnapshot {
-  apps: LocalServiceApp[];
-  health: ServiceHealthMap;
-  collectedAt: string;
-  degraded?: {
-    reason: DiscoveryFailure;
-    since: string;
-    servingLastGood: boolean;
-  };
+  const { collectServices } = await import("@/features/services/server/collect");
+  return await collectServices();
 }
 
-let cached: { expiresAt: number; snapshot: PortalSnapshot } | null = null;
-let inFlight: Promise<PortalSnapshot> | null = null;
-let lastGood: PortalSnapshot | null = null;
-let failingSince: string | null = null;
+const snapshots = createSnapshotCache(readServices);
 
-function degradedSnapshot(reason: DiscoveryFailure): PortalSnapshot {
-  failingSince ??= new Date().toISOString();
+export const getPortalSnapshot = snapshots.get;
 
-  const base = lastGood ?? { apps: [], health: {}, collectedAt: failingSince };
-  return {
-    ...base,
-    degraded: { reason, since: failingSince, servingLastGood: lastGood !== null },
-  };
-}
-
-async function collect(): Promise<PortalSnapshot> {
-  const discovery = await discoverServices();
-  if (!discovery.ok) return degradedSnapshot(discovery.reason);
-
-  const health = await checkServices(discovery.apps);
-  const snapshot: PortalSnapshot = {
-    apps: discovery.apps,
-    health,
-    collectedAt: new Date().toISOString(),
-  };
-
-  lastGood = snapshot;
-  failingSince = null;
-  return snapshot;
-}
-
-function withDeadline(work: Promise<PortalSnapshot>): Promise<PortalSnapshot> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const deadline = new Promise<PortalSnapshot>((resolve) => {
-    timer = setTimeout(() => resolve(degradedSnapshot("unreachable")), COLLECT_DEADLINE_MS);
-  });
-
-  const settled = work.catch(() => degradedSnapshot("unreachable"));
-  return Promise.race([settled, deadline]).finally(() => clearTimeout(timer));
-}
-
-export async function getPortalSnapshot(): Promise<PortalSnapshot> {
-  if (cached && Date.now() < cached.expiresAt) return cached.snapshot;
-
-  if (inFlight) return await inFlight;
-
-  inFlight = withDeadline(collect())
-    .then((snapshot) => {
-      const ttl = snapshot.degraded ? FAILURE_TTL_MS : TTL_MS;
-      cached = { expiresAt: Date.now() + ttl, snapshot };
-      return snapshot;
-    })
-    .finally(() => {
-      inFlight = null;
-    });
-
-  return await inFlight;
-}
-
-export function invalidatePortalSnapshot(): void {
-  cached = null;
-}
+export const invalidatePortalSnapshot = snapshots.invalidate;

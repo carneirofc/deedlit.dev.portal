@@ -4,26 +4,22 @@ import {
   type ServiceSummary,
   stateOf,
 } from "@/features/services/lib/summary";
-import type {
-  DiscoveryFailure,
-  LocalServiceApp,
-  ServiceHealthMap,
-} from "@/features/services/types";
+import type { BoardApp, DiscoveryFailure, ServiceHealthMap } from "@/features/services/types";
 
 export interface BoardSections {
-  down: LocalServiceApp[];
+  down: BoardApp[];
   groups: CategoryGroup[];
 }
 
-export function splitBoard(apps: LocalServiceApp[], health: ServiceHealthMap): BoardSections {
-  const isDown = (app: LocalServiceApp) => stateOf(health, app.id) === "down";
+export function splitBoard(apps: BoardApp[], health: ServiceHealthMap): BoardSections {
+  const isDown = (app: BoardApp) => stateOf(health, app.id) === "down";
   return {
     down: apps.filter(isDown),
     groups: groupByCategory(apps.filter((app) => !isDown(app))),
   };
 }
 
-export function boardOrder({ down, groups }: BoardSections): LocalServiceApp[] {
+export function boardOrder({ down, groups }: BoardSections): BoardApp[] {
   return [...down, ...groups.flatMap((group) => group.apps)];
 }
 
@@ -34,11 +30,11 @@ function nameRank(name: string, needle: string): number {
   return haystack.includes(needle) ? 2 : 3;
 }
 
-export function bestMatch(ordered: LocalServiceApp[], query: string): LocalServiceApp | null {
+export function bestMatch(ordered: BoardApp[], query: string): BoardApp | null {
   const needle = query.trim().toLowerCase();
   if (!needle) return null;
 
-  let best: LocalServiceApp | null = null;
+  let best: BoardApp | null = null;
   let bestRank = Number.POSITIVE_INFINITY;
   for (const app of ordered) {
     const rank = nameRank(app.name, needle);
@@ -63,6 +59,7 @@ const FAILURE_LABEL: Record<DiscoveryFailure, string> = {
   unauthenticated: "the service account token was rejected",
   unreachable: "the Kubernetes API is unreachable",
   "invalid-response": "the Kubernetes API returned an unreadable response",
+  "prober-unavailable": "the prober gave no usable answer",
 };
 
 const NAMES_SHOWN = 3;

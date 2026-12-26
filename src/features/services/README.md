@@ -72,11 +72,46 @@ Probes are plain HTTP: they carry no credential and read only the status line, s
 someone on the path can only lie about whether a service is up. If that matters,
 add a mesh or a NetworkPolicy, not TLS in the prober.
 
+## The prober
+
+`src/prober.ts` runs the two sections above as a process of its own, from the
+same image: `node prober/prober.js`. It is for a portal that faces the internet.
+The prober then has the ServiceAccount token and the way to every service; the
+web process has neither.
+
+| It serves       | Answer                                                     |
+| --------------- | ---------------------------------------------------------- |
+| `GET /snapshot` | The board data as JSON, 200 even when discovery is failing |
+| `GET /healthz`  | Liveness and readiness, without touching the cluster       |
+
+Any other path is 404, a query string included, and any other method is 405.
+Nothing in a request changes what is probed. It has no sign-in, so only the web
+process may reach it: that is the job of a NetworkPolicy.
+
+| Setting                        | Read by    | Default                                       |
+| ------------------------------ | ---------- | --------------------------------------------- |
+| `PORTAL_PROBER_URL`            | the web    | unset: the web process collects by itself     |
+| `PORTAL_ALLOWED_HOST_SUFFIXES` | the prober | as without a prober; the web stops reading it |
+| `PORT`, `HOSTNAME`             | both       | `3001`, `0.0.0.0`                             |
+
+The web process reads `<PORTAL_PROBER_URL>/snapshot` within 10 s and 1 MiB, follows
+no redirect and checks every field. If that fails, or the setting is not an
+address, the board shows its degraded state with the reason `prober-unavailable`.
+It never collects by itself instead.
+
 ## Snapshot
 
-`server/snapshot.ts` shares one result for 15 seconds and coalesces requests, so
-a signed-in user holding F5 does not become traffic against every service. The
-refresh button invalidates it, within its rate limit.
+`server/snapshot-cache.ts` shares one result for 15 seconds and coalesces
+requests, so a signed-in user holding F5 does not become traffic against every
+service. The refresh button invalidates it, within its rate limit.
+
+With a prober, each process keeps such a cache. A status can then be up to 30
+seconds old, and the refresh button drops only the web copy, so it can show a
+check up to 15 seconds old.
+
+The probe address is dropped once a service has been probed: `BoardApp` has no
+`probeUrl`, so neither the page nor the API can hand an in-cluster address to the
+browser.
 
 | Bound                  | Value                                           |
 | ---------------------- | ----------------------------------------------- |
@@ -85,10 +120,11 @@ refresh button invalidates it, within its rate limit.
 | Whole collection       | 16 s                                            |
 | Apiserver response     | 2 MiB                                           |
 | Named-port lookups     | 32 per refresh                                  |
+| Prober answer          | 10 s and 1 MiB                                  |
 | `/api/portal/services` | 30 requests a minute per session, then 429      |
 | Refresh                | 10 a minute per session, then served from cache |
 
 When discovery fails, the last good list is served with `degraded` set and the
 failure is cached for 5 s. With no earlier list the API returns 503. The reason
-is `unauthenticated`, `rbac`, `unreachable` or `invalid-response`; nothing else
-about the failure leaves the server.
+is `unauthenticated`, `rbac`, `unreachable`, `invalid-response` or
+`prober-unavailable`; nothing else about the failure leaves the server.

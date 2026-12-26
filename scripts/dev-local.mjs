@@ -53,6 +53,8 @@ const BLANK = Object.fromEntries(
     "AUTH_ALLOWED_OIDC_GROUPS",
     "PORTAL_ALLOW_PUBLIC_EDGE",
     "PORTAL_ALLOWED_HOST_SUFFIXES",
+    "PORTAL_PROBER_URL",
+    "PORTAL_SESSIONS_VALID_FROM",
   ].map((name) => [name, ""]),
 );
 

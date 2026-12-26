@@ -5,7 +5,7 @@ import { ServiceGlyph } from "@/features/services/components/ServiceGlyph";
 import { ServiceLinks } from "@/features/services/components/ServiceLinks";
 import { ROW_LINK } from "@/features/services/hooks/use-board-keys";
 import type { Copier } from "@/features/services/hooks/use-copy-feedback";
-import type { LocalServiceApp, ServiceHealth } from "@/features/services/types";
+import type { BoardApp, ServiceHealth } from "@/features/services/types";
 
 function healthText(health: ServiceHealth | undefined): string {
   switch (health?.state) {
@@ -19,7 +19,7 @@ function healthText(health: ServiceHealth | undefined): string {
 }
 
 interface ServiceRowProps {
-  app: LocalServiceApp;
+  app: BoardApp;
   health: ServiceHealth | undefined;
   copier: Copier;
   isTarget: boolean;
