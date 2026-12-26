@@ -43,12 +43,13 @@
 - Rate limits key on `sessionKey(session)`, or on `clientAddress()` without a session. Trust `CF-Connecting-IP` only when `PORTAL_ALLOW_PUBLIC_EDGE=true`. At the map cap evict the oldest window; never refuse new keys.
 - Unless `PORTAL_ALLOW_PUBLIC_EDGE=true`, a request that came through Cloudflare gets a bare 404 before any other work.
 - Keep `proxyClientMaxBodySize` in `next.config.ts` at 64kb: the proxy buffers every body, anonymous ones included, and the default of 10 MB lets one client exhaust the memory. It is experimental, so check it still exists on a Next upgrade.
-- `next` 16.3.0 is the floor: older releases have auth and middleware bypass CVEs that defeat the session boundary.
+- `next` 16.5.2 is the floor, read from `pnpm-lock.yaml`: older releases have published auth, middleware bypass and denial of service bugs. CI also fails when the locked release is behind the newest patch of its minor, because advisories reach `pnpm audit` late or never.
 
 ## Deployment
 
 - CI publishes nothing. The image is built locally and pushed by hand to the deployment's registry, and its digest is pinned in `apps/portal/values-prd.yaml` in `deedlit.dev.infra`, which also decides exposure.
-- `docs/image.md` says how to refresh each pin in the `Dockerfile`.
+- A merged dependency bump, security fixes included, changes nothing in production until the image is rebuilt, pushed and its new digest pinned there.
+- `docs/image.md` says how to refresh each pin in the `Dockerfile`, and how new releases are noticed.
 - Keep `pnpm-lock.yaml` multi-platform. A missing platform fails late, in the Tailwind build, with `Cannot find module '../lightningcss.<platform>.node'`.
 
 ## Local development

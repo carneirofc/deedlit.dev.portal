@@ -16,6 +16,12 @@ function offenders(paths: string[], pattern: RegExp): string[] {
   );
 }
 
+function lockedNext(): { major: number; minor: number; patch: number } {
+  const resolved = /^ {6}next:\n {8}specifier: .+\n {8}version: (\d+)\.(\d+)\.(\d+)(?![\w.-])/m;
+  const [, major, minor, patch] = resolved.exec(read("pnpm-lock.yaml"))?.map(Number) ?? [];
+  return { major, minor, patch };
+}
+
 function animationsOutsideMotionQuery(css: string): string[] {
   const open: string[] = [];
   const found: string[] = [];
@@ -164,9 +170,18 @@ describe("supply chain", () => {
     expect(external[0]).toMatch(/^docker\.io\/library\/ubuntu:26\.04@sha256:[0-9a-f]{64}$/);
   });
 
-  it("stays above the Next.js releases with middleware bypasses", () => {
-    const [major, minor] = manifest.dependencies.next.replace(/^\D+/, "").split(".").map(Number);
-    expect(major * 1000 + minor).toBeGreaterThanOrEqual(16_003);
+  it("resolves Next.js to a release with the December 2026 security fixes", () => {
+    const { major, minor, patch } = lockedNext();
+    expect(major * 1_000_000 + minor * 1000 + patch).toBeGreaterThanOrEqual(16_005_002);
+  });
+
+  it("hears about new releases without a commit", () => {
+    const workflow = read(".github/workflows/portal.yml");
+    expect(workflow).toMatch(/^ {2}schedule:\n {4}- cron: "/m);
+    expect(workflow).toMatch(/run: node scripts\/check-next-patch\.mjs$/m);
+
+    const ecosystems = read(".github/dependabot.yml").matchAll(/^ {2}- package-ecosystem: (.+)$/gm);
+    expect([...ecosystems].map(([, name]) => name)).toEqual(["npm", "docker", "github-actions"]);
   });
 
   it("runs as a numeric user", () => {

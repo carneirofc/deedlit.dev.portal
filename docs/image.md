@@ -18,6 +18,21 @@ nothing.
 
 Prefer a fixed dependency or base image to an entry in `.trivyignore.yaml`.
 
+## Noticing new releases
+
+- `.github/dependabot.yml` proposes version updates: npm on weekdays with Next.js
+  and Auth.js in a group of their own, the Ubuntu digest and the actions weekly.
+  Version updates do not wait for an advisory, which security updates do. Node,
+  pnpm and chisel are pinned by `ARG` and stay manual.
+- CI runs `scripts/check-next-patch.mjs`, which asks the npm registry whether the
+  locked Next.js is the newest patch of its minor and fails when it is not. It
+  says nothing about a newer minor.
+- The workflow also runs daily, but only as a second net: GitHub stops scheduled
+  runs in a public repository after 60 days without activity.
+
+A merged bump protects nothing yet. Rebuild the image, push it and pin its new
+digest in the deployment.
+
 ## The vendored `@carneirofc/ui`
 
 It is a tarball in `vendor/`, so installs need no registry token. To update it,
