@@ -1,8 +1,8 @@
 import { cookies } from "next/headers";
 import { localServiceApps } from "@/features/services/data/local-services";
-import type { PortalSnapshot } from "@/features/services/server/snapshot";
 import {
   type BoardApp,
+  type PortalSnapshot,
   SERVICE_CATEGORIES,
   SERVICE_ICONS,
   type ServiceHealth,

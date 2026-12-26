@@ -25,6 +25,7 @@ async function load() {
 
 beforeEach(() => {
   vi.useFakeTimers({ now: 0 });
+  vi.stubEnv("PORTAL_PROBER_URL", "");
   discoverServices.mockReset();
   checkServices.mockReset();
   checkServices.mockResolvedValue({ a: { state: "up", checkedAt: "t" } });
@@ -57,7 +58,8 @@ describe("getPortalSnapshot", () => {
   });
 
   it("does not wedge when discovery never settles, and starts afresh next time", async () => {
-    const { COLLECT_DEADLINE_MS, getPortalSnapshot } = await load();
+    const { getPortalSnapshot } = await load();
+    const { COLLECT_DEADLINE_MS } = await import("./snapshot-cache");
     discoverServices.mockReturnValueOnce(new Promise(() => {}));
 
     const pending = getPortalSnapshot();

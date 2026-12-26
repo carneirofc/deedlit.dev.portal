@@ -74,6 +74,17 @@ export type ServiceHealthMap = Record<string, ServiceHealth>;
 
 export type DiscoveryFailure = "rbac" | "unauthenticated" | "unreachable" | "invalid-response";
 
+export interface PortalSnapshot {
+  apps: BoardApp[];
+  health: ServiceHealthMap;
+  collectedAt: string;
+  degraded?: {
+    reason: DiscoveryFailure;
+    since: string;
+    servingLastGood: boolean;
+  };
+}
+
 export interface RefreshState {
   refreshed: boolean | null;
 }

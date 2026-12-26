@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import { describe, expect, it } from "vitest";
 import nextConfig from "../next.config";
@@ -14,6 +15,29 @@ function offenders(paths: string[], pattern: RegExp): string[] {
   return paths.flatMap((path) =>
     [...read(path).matchAll(new RegExp(pattern, "g"))].map((match) => `${path}: ${match[0]}`),
   );
+}
+
+const STATIC_IMPORT = /^(?:import|export)\s(?!type\s)(?:[^"';]*?\sfrom\s)?"([^"]+)"/gm;
+
+function loadedUpFront(entries: string[]): { files: string[]; packages: string[] } {
+  const files = new Set(entries);
+  const packages = new Set<string>();
+  for (const file of files) {
+    for (const [, specifier] of read(file).matchAll(STATIC_IMPORT)) {
+      if (!/^(?:@\/|\.)/.test(specifier)) {
+        packages.add(specifier);
+        continue;
+      }
+      const base = specifier.replace(/^@\//, "src/");
+      const path = base === specifier ? join(dirname(file), specifier) : base;
+      const found = [path, `${path}.ts`, `${path}.tsx`].find((candidate) =>
+        tracked.includes(candidate),
+      );
+      if (!found) throw new Error(`${file} imports ${specifier}, which is not a file here`);
+      if (/\.tsx?$/.test(found)) files.add(found);
+    }
+  }
+  return { files: [...files].sort(), packages: [...packages].sort() };
 }
 
 function lockedNext(): { major: number; minor: number; patch: number } {
@@ -112,11 +136,45 @@ describe("request bodies", () => {
 describe("module boundaries", () => {
   const sources = matching(/^(?:src|dev)\/.*\.tsx?$/).filter((path) => !path.endsWith(".test.ts"));
 
-  it("reads services only through the snapshot", () => {
-    const importers = sources.filter((path) =>
-      /from "[^"]*(?:server|\.)\/(?:discover|health)"/.test(read(path)),
-    );
-    expect(importers).toEqual(["src/features/services/server/snapshot.ts"]);
+  const importers = (module: string, keyword = "(?:from |import\\()") =>
+    sources
+      .filter((path) =>
+        new RegExp(`${keyword}"[^"]*(?:server|\\.)/(?:${module})(?:\\.ts)?"`).test(read(path)),
+      )
+      .sort();
+
+  it("discovers and probes in one module only", () => {
+    expect(importers("discover|health")).toEqual(["src/features/services/server/collect.ts"]);
+    expect(importers("collect")).toEqual([
+      "src/features/services/server/snapshot.ts",
+      "src/prober.ts",
+    ]);
+  });
+
+  it("never loads that module up front in the web process", () => {
+    const web = loadedUpFront(matching(/^src\/(?:app\/.*|proxy)\.tsx?$/)).files;
+    expect(web).toContain("src/features/services/server/snapshot.ts");
+    expect(web.filter((path) => /server\/(?:collect|discover|health)\.ts$/.test(path))).toEqual([]);
+    expect(importers("collect", "await import\\(")).toEqual([
+      "src/features/services/server/snapshot.ts",
+    ]);
+  });
+
+  it("builds the prober without the web app, a package or a sign-in setting", () => {
+    const { files, packages } = loadedUpFront(["src/prober.ts"]);
+    expect(files).toEqual([
+      "src/features/services/data/local-services.ts",
+      "src/features/services/server/collect.ts",
+      "src/features/services/server/discover.ts",
+      "src/features/services/server/health.ts",
+      "src/features/services/server/prober-server.ts",
+      "src/features/services/server/snapshot-cache.ts",
+      "src/features/services/types.ts",
+      "src/lib/logger.ts",
+      "src/prober.ts",
+    ]);
+    expect(packages.filter((name) => !name.startsWith("node:"))).toEqual([]);
+    expect(offenders(files, /AUTH_\w+/)).toEqual([]);
   });
 
   it("keeps the health endpoint free of dependencies", () => {

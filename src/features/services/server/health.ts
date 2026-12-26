@@ -1,4 +1,4 @@
-import type { LocalServiceApp, ServiceHealth, ServiceHealthMap } from "@/features/services/types";
+import type { LocalServiceApp, ServiceHealth, ServiceHealthMap } from "../types.ts";
 
 const PROBE_TIMEOUT_MS = 3_000;
 
