@@ -23,7 +23,7 @@ RUN curl -fsSLo /tmp/pnpm.tgz "https://registry.npmjs.org/@pnpm/exe.linux-x64/-/
  && rm /tmp/pnpm.tgz
 WORKDIR /app
 
-COPY package.json pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY vendor/ ./vendor/
 
 RUN pnpm install --frozen-lockfile --ignore-scripts

@@ -218,6 +218,11 @@ describe("supply chain", () => {
     expect(manifest.packageManager).toBe(`pnpm@${version}`);
   });
 
+  it("installs in the image with the release-age exceptions of the repository", () => {
+    expect(tracked).toContain("pnpm-workspace.yaml");
+    expect(dockerfile).toMatch(/^COPY package\.json pnpm-lock\.yaml pnpm-workspace\.yaml \.\/$/m);
+  });
+
   it("starts every stage from one digest-pinned Ubuntu, another stage or scratch", () => {
     const stages = [...dockerfile.matchAll(/^FROM (\S+) AS (\S+)$/gm)];
     const names = stages.map(([, , name]) => name);

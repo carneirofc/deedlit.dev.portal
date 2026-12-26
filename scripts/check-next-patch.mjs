@@ -31,7 +31,9 @@ async function check(registry) {
 
   const newest = `${locked.line}.${Math.max(...patches)}`;
   if (newest !== version) {
-    throw new Error(`next ${version} is behind ${newest}. Run: pnpm update next && pnpm test`);
+    throw new Error(
+      `next ${version} is behind ${newest}. Run: pnpm add next@^${newest} && pnpm test`,
+    );
   }
   console.log(`next ${version} is the newest patch of ${locked.line}`);
 }

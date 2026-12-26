@@ -27,6 +27,11 @@ Prefer a fixed dependency or base image to an entry in `.trivyignore.yaml`.
 - CI runs `scripts/check-next-patch.mjs`, which asks the npm registry whether the
   locked Next.js is the newest patch of its minor and fails when it is not. It
   says nothing about a newer minor.
+- pnpm holds back a release less than a day old: `pnpm update` skips it, and an
+  install refuses a lockfile that has it, whoever wrote it. The `pnpm add`
+  command the check prints takes it at once and lists the exact versions in
+  `pnpm-workspace.yaml`, which CI and the image build read. Commit that file too,
+  and empty the list at the next bump.
 - The workflow also runs daily, but only as a second net: GitHub stops scheduled
   runs in a public repository after 60 days without activity.
 

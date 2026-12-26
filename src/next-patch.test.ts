@@ -44,10 +44,10 @@ describe("check-next-patch", () => {
     expect(stdout).toContain(locked);
   });
 
-  it("fails and names the release once a newer patch is out", async () => {
+  it("fails once a newer patch is out, with the command that installs it the same day", async () => {
     const { failed, stderr } = await checkAgainst(listing(locked, newer));
     expect(failed).toBe(true);
-    expect(stderr).toContain(newer);
+    expect(stderr).toContain(`pnpm add next@^${newer}`);
   });
 
   it.each<[string, RequestListener]>([
