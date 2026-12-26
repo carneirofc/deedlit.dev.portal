@@ -1,11 +1,11 @@
 import { ServiceRow } from "@/features/services/components/ServiceRow";
 import type { Copier } from "@/features/services/hooks/use-copy-feedback";
-import type { LocalServiceApp, ServiceHealthMap } from "@/features/services/types";
+import type { BoardApp, ServiceHealthMap } from "@/features/services/types";
 
 interface ServiceSectionProps {
   id: string;
   label: string;
-  apps: LocalServiceApp[];
+  apps: BoardApp[];
   health: ServiceHealthMap;
   copier: Copier;
   targetId: string | null;

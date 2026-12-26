@@ -34,8 +34,8 @@ function sessionRules(isGitHub: boolean): { rule: string; meaning: string }[] {
       } can change later; the portal only notices at your next sign-in.`,
     },
     {
-      rule: "Eight idle hours end it",
-      meaning: "After that you are sent back to the sign-in page.",
+      rule: "It ends after eight idle hours, or one day",
+      meaning: "Using the portal does not extend the day. After that, you sign in again.",
     },
   ];
 }

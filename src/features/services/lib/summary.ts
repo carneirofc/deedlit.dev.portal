@@ -1,6 +1,6 @@
 import type {
+  BoardApp,
   HealthState,
-  LocalServiceApp,
   ServiceCategory,
   ServiceHealthMap,
 } from "@/features/services/types";
@@ -37,7 +37,7 @@ export function stateOf(health: ServiceHealthMap, id: string): HealthState {
   return health[id]?.state ?? "unknown";
 }
 
-export function summarize(apps: LocalServiceApp[], health: ServiceHealthMap): ServiceSummary {
+export function summarize(apps: BoardApp[], health: ServiceHealthMap): ServiceSummary {
   const counts = { up: 0, down: 0, unknown: 0 };
   const times: number[] = [];
 
@@ -63,11 +63,11 @@ export function summarize(apps: LocalServiceApp[], health: ServiceHealthMap): Se
 export type StatusFilter = "all" | HealthState;
 
 export function filterServices(
-  apps: LocalServiceApp[],
+  apps: BoardApp[],
   health: ServiceHealthMap,
   query: string,
   status: StatusFilter,
-): LocalServiceApp[] {
+): BoardApp[] {
   const needle = query.trim().toLowerCase();
 
   return apps.filter((app) => {
@@ -91,11 +91,11 @@ export function filterServices(
 export interface CategoryGroup {
   category: ServiceCategory;
   label: string;
-  apps: LocalServiceApp[];
+  apps: BoardApp[];
 }
 
-export function groupByCategory(apps: LocalServiceApp[]): CategoryGroup[] {
-  const buckets = new Map<ServiceCategory, LocalServiceApp[]>();
+export function groupByCategory(apps: BoardApp[]): CategoryGroup[] {
+  const buckets = new Map<ServiceCategory, BoardApp[]>();
   for (const app of apps) {
     const category = CATEGORY_ORDER.includes(app.category) ? app.category : "other";
     const bucket = buckets.get(category) ?? [];

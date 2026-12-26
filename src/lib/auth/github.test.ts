@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   authorizeGitHub,
   type GitHubGrant,
+  githubProvider,
   parseGitHubUserRule,
   reauthorizeGitHub,
 } from "./github";
@@ -96,6 +97,20 @@ describe("AUTH_ALLOWED_GITHUB_USERS entries", () => {
   it("still accepts a legacy login entry", async () => {
     vi.stubEnv("AUTH_ALLOWED_GITHUB_USERS", "carneirofc");
     expect(await authorizeGitHub(profile("CarneiroFC", 7), undefined)).toEqual({ via: "user" });
+  });
+});
+
+describe("githubProvider — the access it asks for", () => {
+  const requested = (scope: string) => ({ options: { authorization: { params: { scope } } } });
+
+  it("leaves organizations out when no rule reads them", () => {
+    vi.stubEnv("AUTH_ALLOWED_GITHUB_USERS", "alice:42");
+    expect(githubProvider()).toMatchObject(requested("read:user user:email"));
+  });
+
+  it("asks for organizations when one is configured", () => {
+    vi.stubEnv("AUTH_ALLOWED_GITHUB_ORG", "acme");
+    expect(githubProvider()).toMatchObject(requested("read:user user:email read:org"));
   });
 });
 

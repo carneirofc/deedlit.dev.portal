@@ -1,6 +1,6 @@
-import type { LocalServiceApp, ServiceHealth, ServiceHealthMap } from "@/features/services/types";
+import type { LocalServiceApp, ServiceHealth, ServiceHealthMap } from "../types.ts";
 
-const PROBE_TIMEOUT_MS = 3_000;
+export const PROBE_TIMEOUT_MS = 3_000;
 
 const DNS_LABEL = "[a-z0-9]([-a-z0-9]*[a-z0-9])?";
 const IN_CLUSTER_HOST = new RegExp(`^${DNS_LABEL}\\.${DNS_LABEL}\\.svc\\.cluster\\.local$`);

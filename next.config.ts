@@ -4,7 +4,7 @@ import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   agentRules: false,
-  experimental: { agentUpgrade: false },
+  experimental: { agentUpgrade: false, proxyClientMaxBodySize: "64kb" },
   poweredByHeader: false,
   output: "standalone",
   async redirects() {

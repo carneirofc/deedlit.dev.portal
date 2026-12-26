@@ -20,5 +20,6 @@ declare module "next-auth/jwt" {
     verifiedEmail?: string;
     groups?: string[];
     githubGrant?: GitHubGrant;
+    signedInAt?: number;
   }
 }

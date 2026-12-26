@@ -7,11 +7,11 @@
     "dev": "next dev -p 3001",
     "dev:local": "node scripts/dev-local.mjs",
     "build": "next build",
-    "postbuild": "node scripts/copy-next-static.js",
+    "postbuild": "node scripts/copy-next-static.js && tsc -p tsconfig.prober.json",
     "start": "cross-env PORT=3001 node .next/standalone/server.js",
     "lint": "biome check . --error-on-warnings && node scripts/check-comments.mjs",
     "lint:fix": "biome check . --write",
-    "typecheck": "next typegen && tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit && tsc -p tsconfig.prober.json --noEmit",
     "test": "vitest run"
   },
   "dependencies": {

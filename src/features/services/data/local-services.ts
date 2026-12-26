@@ -1,4 +1,4 @@
-import type { LocalServiceApp } from "@/features/services/types";
+import type { LocalServiceApp } from "../types.ts";
 
 export const localServiceApps: LocalServiceApp[] = [
   {

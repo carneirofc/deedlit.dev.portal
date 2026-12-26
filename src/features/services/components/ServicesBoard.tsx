@@ -16,10 +16,10 @@ import {
   type StatusFilter,
   summarize,
 } from "@/features/services/lib/summary";
-import type { LocalServiceApp, ServiceHealthMap } from "@/features/services/types";
+import type { BoardApp, ServiceHealthMap } from "@/features/services/types";
 
 interface ServicesBoardProps {
-  apps: LocalServiceApp[];
+  apps: BoardApp[];
   health: ServiceHealthMap;
   collectedAt: string;
   degraded?: Degraded;
