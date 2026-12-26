@@ -2,7 +2,7 @@ import { parseSnapshot } from "@/features/services/server/parse-snapshot";
 import type { Reading } from "@/features/services/server/snapshot-cache";
 import { logger } from "@/lib/logger";
 
-export const PROBER_TIMEOUT_MS = 5_000;
+export const PROBER_TIMEOUT_MS = 10_000;
 
 export const MAX_SNAPSHOT_BYTES = 1024 * 1024;
 

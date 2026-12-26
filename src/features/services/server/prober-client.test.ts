@@ -3,7 +3,10 @@ import type { AddressInfo } from "node:net";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { PortalSnapshot } from "@/features/services/types";
 import { logger } from "@/lib/logger";
+import { API_DEADLINE_MS } from "./discover";
+import { PROBE_TIMEOUT_MS } from "./health";
 import { MAX_SNAPSHOT_BYTES, PROBER_TIMEOUT_MS, readFromProber } from "./prober-client";
+import { COLLECT_DEADLINE_MS } from "./snapshot-cache";
 
 const AT = "2026-06-15T12:00:00.000Z";
 const SNAPSHOT: PortalSnapshot = {
@@ -177,6 +180,11 @@ describe("readFromProber", () => {
     expect(await readFromProber(await answering(" ".repeat(MAX_SNAPSHOT_BYTES + 1)))).toEqual(
       UNAVAILABLE,
     );
+  });
+
+  it("outwaits a prober that is itself waiting for the cluster and a silent service", () => {
+    expect(PROBER_TIMEOUT_MS).toBeGreaterThan(API_DEADLINE_MS + PROBE_TIMEOUT_MS);
+    expect(PROBER_TIMEOUT_MS).toBeLessThan(COLLECT_DEADLINE_MS);
   });
 
   it("gives up on a prober that is down or never finishes", async () => {

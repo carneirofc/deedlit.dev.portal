@@ -94,7 +94,7 @@ process may reach it: that is the job of a NetworkPolicy.
 | `PORTAL_ALLOWED_HOST_SUFFIXES` | the prober | as without a prober; the web stops reading it |
 | `PORT`, `HOSTNAME`             | both       | `3001`, `0.0.0.0`                             |
 
-The web process reads `<PORTAL_PROBER_URL>/snapshot` within 5 s and 1 MiB, follows
+The web process reads `<PORTAL_PROBER_URL>/snapshot` within 10 s and 1 MiB, follows
 no redirect and checks every field. If that fails, or the setting is not an
 address, the board shows its degraded state with the reason `prober-unavailable`.
 It never collects by itself instead.
@@ -120,7 +120,7 @@ browser.
 | Whole collection       | 16 s                                            |
 | Apiserver response     | 2 MiB                                           |
 | Named-port lookups     | 32 per refresh                                  |
-| Prober answer          | 5 s and 1 MiB                                   |
+| Prober answer          | 10 s and 1 MiB                                  |
 | `/api/portal/services` | 30 requests a minute per session, then 429      |
 | Refresh                | 10 a minute per session, then served from cache |
 
