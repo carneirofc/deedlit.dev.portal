@@ -45,14 +45,22 @@ jobs:
       - name: Audit production dependencies
         run: pnpm audit --prod --audit-level high
 
-      - name: Check for a newer Next.js patch
-        run: node scripts/check-next-patch.mjs
-
       - name: Lint Dockerfile
         uses: hadolint/hadolint-action@v3.5.0
         with:
           dockerfile: Dockerfile
           failure-threshold: warning
+
+  next-release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Check for a newer Next.js patch
+        run: node scripts/check-next-patch.mjs
 
   scan:
     needs: verify

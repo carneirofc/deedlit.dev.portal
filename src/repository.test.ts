@@ -247,6 +247,13 @@ describe("supply chain", () => {
     expect([...ecosystems].map(([, name]) => name)).toEqual(["npm", "docker", "github-actions"]);
   });
 
+  it("still scans the image while a newer Next.js patch is waiting", () => {
+    const [, ...jobs] = read(".github/workflows/portal.yml").split(/^ {2}(?=[\w-]+:\n {4}\S)/m);
+    const blocking = jobs.filter((job) => /^(?:verify|scan):/.test(job));
+    expect(blocking).toHaveLength(2);
+    expect(blocking.join("")).not.toContain("check-next-patch");
+  });
+
   it("ships the prober next to the web server, in the image and in a local build", () => {
     const { outDir } = JSON.parse(read("tsconfig.prober.json")).compilerOptions;
     expect(outDir).toBe(".next/standalone/prober");
