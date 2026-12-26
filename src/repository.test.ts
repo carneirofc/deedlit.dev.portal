@@ -1,6 +1,8 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import { describe, expect, it } from "vitest";
+import nextConfig from "../next.config";
 
 const tracked = execFileSync("git", ["ls-files", "-co", "--exclude-standard"], { encoding: "utf8" })
   .split("\n")
@@ -92,6 +94,12 @@ describe("session boundary", () => {
 
   it("never redirects to a raw callbackUrl", () => {
     expect(offenders(matching(/^src\/.*\.tsx?$/), /redirect(?:To)?[(:]\s*callbackUrl/)).toEqual([]);
+  });
+});
+
+describe("request bodies", () => {
+  it("are buffered for the proxy only up to the size of a form post", () => {
+    expect(nextConfig(PHASE_PRODUCTION_BUILD).experimental?.proxyClientMaxBodySize).toBe("64kb");
   });
 });
 

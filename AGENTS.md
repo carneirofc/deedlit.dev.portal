@@ -40,6 +40,7 @@
 - Nothing is indexable: keep `robots.txt`, `noindex` and `X-Robots-Tag`.
 - Rate limits key on `sessionKey(session)`, or on `clientAddress()` without a session. Trust `CF-Connecting-IP` only when `PORTAL_ALLOW_PUBLIC_EDGE=true`. At the map cap evict the oldest window; never refuse new keys.
 - Unless `PORTAL_ALLOW_PUBLIC_EDGE=true`, a request that came through Cloudflare gets a bare 404 before any other work.
+- Keep `proxyClientMaxBodySize` in `next.config.ts` at 64kb: the proxy buffers every body, anonymous ones included, and the default of 10 MB lets one client exhaust the memory. It is experimental, so check it still exists on a Next upgrade.
 - `next` 16.3.0 is the floor: older releases have auth and middleware bypass CVEs that defeat the session boundary.
 
 ## Deployment
