@@ -186,8 +186,8 @@ importers:
   .:
     dependencies:
       '@carneirofc/ui':
-        specifier: file:vendor/carneirofc-ui-1.2.0.tgz
-        version: file:vendor/carneirofc-ui-1.2.0.tgz(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: file:vendor/carneirofc-ui-1.3.0.tgz
+        version: file:vendor/carneirofc-ui-1.3.0.tgz(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
@@ -327,9 +327,9 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@carneirofc/ui@file:vendor/carneirofc-ui-1.2.0.tgz':
-    resolution: {integrity: sha512-fDZSQ4LE1P+oxZWWhw4ClljpaelOfNz5OwQhIuH0HD3QX87o1DK0UCoCiISCqFDBO9pbeZ9U4iRNdOQuwV7LBA==, tarball: file:vendor/carneirofc-ui-1.2.0.tgz}
-    version: 1.2.0
+  '@carneirofc/ui@file:vendor/carneirofc-ui-1.3.0.tgz':
+    resolution: {integrity: sha512-MOV4Zm6ZzS9seBXVUFfahs4zA39JU2AIoPh0fGarWBHT5ZqSC67md9AYAd+HUuduCV/qDno6RPhwHoEehR66Sg==, tarball: file:vendor/carneirofc-ui-1.3.0.tgz}
+    version: 1.3.0
     peerDependencies:
       react: ^19
       react-dom: ^19
@@ -2266,7 +2266,7 @@ snapshots:
   '@biomejs/cli-win32-x64@2.6.11':
     optional: true
 
-  '@carneirofc/ui@file:vendor/carneirofc-ui-1.2.0.tgz(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@carneirofc/ui@file:vendor/carneirofc-ui-1.3.0.tgz(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       class-variance-authority: 0.7.1
       clsx: 2.1.1
