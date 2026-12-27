@@ -1,5 +1,9 @@
 # deedlit.dev.portal
 
+[![Portal image](https://github.com/carneirofc/deedlit.dev.portal/actions/workflows/portal.yml/badge.svg?branch=master)](https://github.com/carneirofc/deedlit.dev.portal/actions/workflows/portal.yml)
+![Next.js 16](https://img.shields.io/badge/Next.js%2016-000000?logo=nextdotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+
 The gate to the deedlit.dev cluster: a signed-in dashboard of every service it
 publishes, with live in-cluster health. Sign-in is GitHub OAuth, a generic OIDC
 issuer, or both, each with an allow-list.
