@@ -8,6 +8,10 @@ The gate to the deedlit.dev cluster: a signed-in dashboard of every service it
 publishes, with live in-cluster health. Sign-in is GitHub OAuth, a generic OIDC
 issuer, or both, each with an allow-list.
 
+![The services page in the Night edition: "1 down" beside a horned warden in armour and a skyline of lit towers with one broken in pink, above the search and the list of services](docs/screenshots/services-night.webp)
+
+The people and services in these pictures are invented.
+
 | Route                  | What it is                                               |
 | ---------------------- | -------------------------------------------------------- |
 | `/`                    | Services: the skyline, search, health filter, down first |
@@ -23,6 +27,16 @@ reach what it lists. Without `PORTAL_PROBER_URL` the web server does both.
 
 Services are not listed in code: a labelled Ingress becomes a card. See
 [the services feature](src/features/services/README.md).
+
+## Screenshots
+
+|                                                                                                                             |                                                                                                                                                                 |
+| --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ![Sign-in page: "Who goes there?" and one sign-in button, over a warden at an icy gate](docs/screenshots/sign-in.webp)      | ![Account page: the signed-in name, the allow-list that let it in and how the session works](docs/screenshots/account.webp)                                     |
+| ![The services page in the light Print edition, with halftone art in black and white](docs/screenshots/services-print.webp) | <img src="docs/screenshots/services-phone.webp" width="260" alt="The services page on a phone: the summary, skyline, search and filters stacked in one column"> |
+
+`node scripts/screenshots.mjs` takes them again from the local mode below. It needs
+Chromium; set `CHROMIUM` if it is not on the path under that name.
 
 ## Development
 

@@ -99,6 +99,10 @@ export async function getPortalSnapshot(): Promise<PortalSnapshot> {
   switch (state) {
     case "up":
       return view(nine, up);
+    case "showcase":
+      return view(localServiceApps, (index) =>
+        index === 4 ? down(index) : index === 11 ? unknown() : up(index),
+      );
     case "alldown":
       return view(nine, down);
     case "unknown":

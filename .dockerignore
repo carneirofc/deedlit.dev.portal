@@ -21,6 +21,7 @@ tests/
 # Local development only (`pnpm dev:local`)
 dev/
 scripts/dev-local.mjs
+scripts/screenshots.mjs
 
 # Build outputs
 dist/

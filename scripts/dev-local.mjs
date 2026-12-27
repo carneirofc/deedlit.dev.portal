@@ -21,6 +21,7 @@ const DEFAULT_STATE = "down";
 const STATES = {
   down: "9 services, one down, one not probed",
   up: "9 services, all up",
+  showcase: "12 services without Demo States, one down, one not probed",
   alldown: "9 services, all down",
   unknown: "9 services, none probed",
   few: "3 services, all up",
